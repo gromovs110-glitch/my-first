@@ -1,0 +1,2263 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>VI FIT CLUB — Личный кабинет клиента</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#0A0A0B; --bg2:#141210; --bg3:#1C1916; --bg4:#211D18;
+  --border:#2B2620; --border-soft:#1F1B16;
+  --gold:#D4AF37; --gold-soft:#E9CB6E; --gold-deep:#B8902A;
+  --gold-dim:rgba(212,175,55,0.10); --gold-dim2:rgba(212,175,55,0.22);
+  --text:#F4EFE2; --text-dim:#A79F8C; --text-muted:#6E6657;
+  --green:#7FB88A; --green-dim:rgba(127,184,138,0.12);
+  --red:#D9716B; --red-dim:rgba(217,113,107,0.12);
+  --amber:#E0B84B; --amber-dim:rgba(224,184,75,0.12);
+  --shadow:0 1px 2px rgba(0,0,0,.35), 0 6px 16px rgba(0,0,0,.22);
+  --radius:14px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;}
+body{min-height:100vh;font-size:14px;-webkit-font-smoothing:antialiased;position:relative;}
+img{display:block;max-width:100%;}
+button{font-family:inherit;cursor:pointer;}
+input,select,textarea{font-family:inherit;}
+a{color:var(--gold-soft);}
+::selection{background:var(--gold-dim2);}
+::-webkit-scrollbar{width:8px;height:8px;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:8px;}
+.hidden{display:none !important;}
+.bg-layer{position:fixed;inset:0;z-index:0;background:var(--bg);transition:background .6s ease;}
+.serif{font-family:'Cormorant Garamond',serif;}
+.condensed{font-family:'Barlow Condensed',sans-serif;}
+.eyebrow{font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold);font-weight:600;}
+.divider-gold{height:1px;background:linear-gradient(90deg,transparent,var(--gold-dim2) 20%,var(--gold-dim2) 80%,transparent);margin:18px 0;}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;padding:11px 18px;font-size:13px;font-weight:600;border:1px solid transparent;transition:all .15s;letter-spacing:.2px;}
+.btn-gold{background:linear-gradient(180deg,var(--gold-soft),var(--gold-deep));color:#1A1305;box-shadow:0 4px 14px rgba(212,175,55,.2);}
+.btn-gold:hover{filter:brightness(1.08);}
+.btn-ghost{background:transparent;border-color:var(--border);color:var(--text);}
+.btn-ghost:hover{border-color:var(--gold-dim2);color:var(--gold-soft);}
+.btn-danger{background:var(--red-dim);color:var(--red);border-color:rgba(217,113,107,.3);}
+.btn-block{width:100%;}
+.btn-sm{padding:7px 12px;font-size:12px;border-radius:8px;}
+.btn-icon{width:34px;height:34px;border-radius:9px;background:var(--bg4);border:1px solid var(--border);color:var(--text-dim);display:inline-flex;align-items:center;justify-content:center;font-size:14px;flex:none;}
+.btn-icon:hover{color:var(--gold-soft);border-color:var(--gold-dim2);}
+.btn[disabled]{opacity:.45;cursor:not-allowed;}
+.btn-upload{cursor:pointer;display:inline-flex;}
+.form-group{margin-bottom:14px;}
+.form-group label{display:block;font-size:11.5px;color:var(--text-dim);margin-bottom:6px;letter-spacing:.4px;}
+.form-row{display:grid;gap:12px;}
+.form-row-2{grid-template-columns:1fr 1fr;}
+.form-row-3{grid-template-columns:1fr 1fr 1fr;}
+input[type=text],input[type=password],input[type=number],input[type=date],input[type=time],input[type=email],select,textarea{
+  width:100%;background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:9px;padding:10px 12px;font-size:13.5px;outline:none;transition:border-color .15s,background .15s;
+}
+textarea{min-height:72px;resize:vertical;line-height:1.5;}
+input:focus,select:focus,textarea:focus{border-color:var(--gold);background:var(--bg4);}
+.radio-pills{display:flex;gap:8px;flex-wrap:wrap;}
+.radio-pill{padding:8px 14px;border-radius:20px;border:1px solid var(--border);background:var(--bg3);font-size:12.5px;color:var(--text-dim);cursor:pointer;user-select:none;}
+.radio-pill.sel{border-color:var(--gold);color:var(--gold-soft);background:var(--gold-dim);}
+.hint{font-size:11.5px;color:var(--text-muted);margin-top:4px;}
+.stepper{display:flex;align-items:center;gap:6px;}
+.stepper input{width:60px;text-align:center;}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);}
+.card-title{font-size:10.5px;letter-spacing:1.4px;text-transform:uppercase;color:var(--text-dim);margin-bottom:8px;font-weight:700;}
+.card-value{font-family:'Barlow Condensed',sans-serif;font-size:32px;font-weight:700;line-height:1;}
+.card-value .unit{font-size:13px;color:var(--text-dim);font-family:'Inter';font-weight:400;margin-left:3px;}
+.badge{display:inline-block;font-size:10.5px;padding:3px 9px;border-radius:20px;font-weight:600;letter-spacing:.3px;}
+.badge-gold{background:var(--gold-dim);color:var(--gold-soft);}
+.badge-green{background:var(--green-dim);color:var(--green);}
+.badge-red{background:var(--red-dim);color:var(--red);}
+.badge-amber{background:var(--amber-dim);color:var(--amber);}
+.empty-state{color:var(--text-muted);font-size:13px;padding:28px 10px;text-align:center;}
+.due-pos{color:var(--red);font-weight:700;}
+.due-zero{color:var(--green);font-weight:700;}
+.avatar{border-radius:50%;object-fit:cover;border:2px solid var(--gold-dim2);background:var(--bg3);}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;}
+.auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;position:relative;}
+.auth-bg{position:fixed;inset:0;z-index:0;}
+.auth-bg img{width:100%;height:100%;object-fit:cover;filter:brightness(.35) saturate(.85);}
+.auth-bg::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,rgba(10,10,11,.35),rgba(10,10,11,.92) 75%);}
+.auth-card{position:relative;z-index:1;width:100%;max-width:420px;background:rgba(20,18,16,.86);border:1px solid var(--gold-dim2);border-radius:18px;padding:36px 32px;box-shadow:0 30px 70px rgba(0,0,0,.55);backdrop-filter:blur(6px);}
+.auth-card.wide{max-width:560px;}
+.brand{text-align:center;margin-bottom:26px;}
+.brand-mark{font-family:'Cormorant Garamond',serif;font-weight:700;font-size:34px;letter-spacing:3px;color:var(--gold-soft);}
+.brand-sub{font-size:10.5px;letter-spacing:3px;color:var(--text-muted);text-transform:uppercase;margin-top:2px;}
+.tabswitch{display:flex;background:var(--bg3);border-radius:10px;padding:4px;margin-bottom:20px;border:1px solid var(--border);}
+.tabswitch button{flex:1;background:transparent;border:none;color:var(--text-dim);padding:9px;border-radius:8px;font-size:12.5px;font-weight:600;}
+.tabswitch button.active{background:var(--gold-dim2);color:var(--gold-soft);}
+.auth-foot{text-align:center;margin-top:16px;font-size:12.5px;color:var(--text-muted);}
+.yandex-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;background:#1F1B16;border:1px solid var(--border);color:var(--text-dim);padding:11px;border-radius:10px;font-size:13px;margin-bottom:10px;}
+.yandex-btn .yico{width:18px;height:18px;border-radius:50%;background:#FC3F1D;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:11px;}
+.or-line{display:flex;align-items:center;gap:10px;color:var(--text-muted);font-size:11px;margin:14px 0;text-transform:uppercase;letter-spacing:1px;}
+.or-line::before,.or-line::after{content:'';flex:1;height:1px;background:var(--border);}
+.note-box{background:var(--gold-dim);border:1px solid var(--gold-dim2);border-radius:10px;padding:10px 12px;font-size:11.5px;color:var(--text-dim);line-height:1.5;margin-bottom:16px;}
+.wizard-steps{display:flex;gap:6px;margin-bottom:22px;}
+.wizard-steps div{flex:1;height:4px;border-radius:4px;background:var(--border);}
+.wizard-steps div.done{background:var(--gold);}
+.wizard-title{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:600;margin-bottom:4px;color:var(--text);}
+.wizard-sub{font-size:12.5px;color:var(--text-dim);margin-bottom:20px;line-height:1.5;}
+.wizard-nav{display:flex;justify-content:space-between;margin-top:22px;gap:10px;}
+#app{display:flex;min-height:100vh;position:relative;z-index:1;}
+.sidebar{width:230px;min-height:100vh;background:var(--bg2);border-right:1px solid var(--border);position:fixed;top:0;left:0;display:flex;flex-direction:column;z-index:100;padding-bottom:16px;}
+.sb-logo{padding:24px 22px 18px;border-bottom:1px solid var(--border);}
+.sb-mark{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:700;color:var(--gold-soft);letter-spacing:1.5px;}
+.sb-sub{font-size:9.5px;letter-spacing:2px;color:var(--text-muted);text-transform:uppercase;margin-top:2px;}
+.sb-user{display:flex;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid var(--border);}
+.sb-user .nm{font-size:13px;font-weight:600;}
+.sb-user .rl{font-size:10.5px;color:var(--gold-soft);text-transform:uppercase;letter-spacing:.5px;}
+.nav-section{font-size:9.5px;letter-spacing:1.5px;color:var(--text-muted);text-transform:uppercase;padding:16px 20px 6px;font-weight:700;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 20px;color:var(--text-dim);border-left:3px solid transparent;font-size:13px;font-weight:500;position:relative;}
+.nav-item:hover{color:var(--text);background:var(--bg3);}
+.nav-item.active{color:var(--gold-soft);border-left-color:var(--gold);background:var(--gold-dim);}
+.nav-icon{font-size:15px;width:18px;text-align:center;}
+.sb-bottom{margin-top:auto;padding:14px 20px 0;}
+.nav-dot{width:7px;height:7px;border-radius:50%;background:var(--gold);margin-left:auto;}
+.main{margin-left:230px;flex:1;padding:30px 34px 80px;max-width:calc(100vw - 230px);}
+.mobile-topbar{display:none;}
+.page{display:none;}
+.page.active{display:block;}
+.page-header{margin-bottom:22px;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;}
+.page-title{font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:700;}
+.page-title span{color:var(--gold-soft);}
+.page-sub{color:var(--text-dim);font-size:12.5px;margin-top:4px;}
+.cards-row{display:grid;gap:14px;margin-bottom:18px;}
+.cards-4{grid-template-columns:repeat(4,1fr);}
+.cards-3{grid-template-columns:repeat(3,1fr);}
+.cards-2{grid-template-columns:1fr 1fr;}
+.banner{background:var(--gold-dim);border:1px solid var(--gold-dim2);border-radius:14px;padding:18px 22px;margin-bottom:18px;}
+.banner .b-title{font-family:'Cormorant Garamond',serif;font-size:21px;font-weight:600;margin-top:4px;}
+.ring-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px;}
+.ring-card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:18px;text-align:center;}
+.ring{width:96px;height:96px;border-radius:50%;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;position:relative;}
+.ring-inner{width:74px;height:74px;border-radius:50%;background:var(--bg2);display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.ring-inner b{font-family:'Barlow Condensed';font-size:18px;}
+.ring-inner span{font-size:9.5px;color:var(--text-muted);}
+.ring-name{font-size:12px;color:var(--text-dim);margin-top:4px;}
+.chart-card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:18px;}
+.chart-title{font-size:13px;font-weight:700;margin-bottom:14px;color:var(--text);}
+.chart-box{position:relative;height:220px;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{text-align:left;color:var(--text-muted);font-size:10.5px;letter-spacing:.8px;text-transform:uppercase;padding:0 10px 8px;border-bottom:1px solid var(--border);font-weight:700;}
+td{padding:10px;border-bottom:1px solid var(--border-soft);}
+tr:last-child td{border-bottom:none;}
+.table-scroll{overflow-x:auto;}
+.list-row{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--border-soft);gap:10px;}
+.list-row:last-child{border-bottom:none;}
+.list-row .lr-main{font-size:13.5px;font-weight:500;}
+.list-row .lr-sub{font-size:11.5px;color:var(--text-muted);margin-top:2px;}
+.progressbar{height:8px;border-radius:8px;background:var(--bg3);overflow:hidden;border:1px solid var(--border);}
+.progressbar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold-deep),var(--gold-soft));}
+.client-card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px;cursor:pointer;transition:border-color .15s,transform .1s;}
+.client-card:hover{border-color:var(--gold-dim2);transform:translateY(-1px);}
+.client-card .ch-top{display:flex;align-items:center;gap:12px;}
+.client-card .ch-name{font-size:14.5px;font-weight:600;}
+.client-card .ch-meta{font-size:11px;color:var(--text-muted);}
+.client-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+.anketa-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 22px;}
+.anketa-item .ai-label{font-size:10.5px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;}
+.anketa-item .ai-val{font-size:13.5px;margin-top:2px;}
+.swatch-grid{display:flex;gap:12px;flex-wrap:wrap;}
+.swatch{width:48px;height:48px;border-radius:50%;border:3px solid transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.swatch.sel{border-color:var(--text);}
+.swatch.sel::after{content:'✓';color:#0A0A0B;font-weight:800;}
+.photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;}
+.photo-thumb{position:relative;border-radius:10px;overflow:hidden;height:72px;cursor:pointer;border:2px solid var(--border);}
+.photo-thumb img{width:100%;height:100%;object-fit:cover;}
+.photo-thumb.sel{border-color:var(--gold);}
+.photo-thumb .pt-label{position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,.55);font-size:10px;padding:3px 6px;}
+.cal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+.cal-head .cal-title{font-family:'Barlow Condensed';font-size:18px;font-weight:700;text-transform:capitalize;}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
+.cal-dow{font-size:10px;color:var(--text-muted);text-align:center;padding-bottom:6px;text-transform:uppercase;}
+.cal-day{aspect-ratio:1;border-radius:8px;background:var(--bg3);border:1px solid var(--border-soft);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;color:var(--text-dim);cursor:pointer;gap:3px;}
+.cal-day.empty{background:transparent;border:none;cursor:default;}
+.cal-day.today{border-color:var(--gold);color:var(--text);}
+.cal-day:hover:not(.empty){border-color:var(--gold-dim2);}
+.cal-dots{display:flex;gap:2px;}
+.cal-dot{width:5px;height:5px;border-radius:50%;}
+.chat-box{display:flex;flex-direction:column;height:440px;}
+.chat-thread{flex:1;overflow-y:auto;padding:6px 4px;display:flex;flex-direction:column;gap:10px;}
+.bubble{max-width:72%;padding:9px 13px;border-radius:14px;font-size:13px;line-height:1.45;}
+.bubble.me{align-self:flex-end;background:linear-gradient(180deg,var(--gold-soft),var(--gold-deep));color:#1A1305;border-bottom-right-radius:4px;}
+.bubble.them{align-self:flex-start;background:var(--bg3);border:1px solid var(--border);border-bottom-left-radius:4px;}
+.bubble .bb-time{font-size:10px;opacity:.65;margin-top:4px;}
+.bubble .bb-att{margin-top:6px;display:flex;flex-direction:column;gap:6px;}
+.bubble .bb-att img{max-width:180px;border-radius:8px;}
+.bb-file{display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.18);padding:6px 9px;border-radius:8px;font-size:11.5px;color:inherit;}
+.chat-input-row{display:flex;gap:8px;align-items:flex-end;margin-top:10px;}
+.chat-input-row textarea{flex:1;min-height:42px;max-height:100px;}
+.chat-attach-preview{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;}
+.cap-chip{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:4px 8px;font-size:11px;display:flex;gap:6px;align-items:center;}
+.inbox-row{display:flex;gap:12px;align-items:center;padding:12px;border-radius:12px;cursor:pointer;border:1px solid transparent;}
+.inbox-row:hover{background:var(--bg3);}
+.inbox-row .ir-name{font-size:13.5px;font-weight:600;}
+.inbox-row .ir-preview{font-size:11.5px;color:var(--text-muted);max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.unread-badge{background:var(--gold);color:#1A1305;font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px;margin-left:auto;}
+.advice-card{background:linear-gradient(135deg,var(--gold-dim),transparent);border:1px solid var(--gold-dim2);border-radius:14px;padding:18px 20px;margin-bottom:18px;}
+.advice-card .ac-title{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:600;margin-bottom:6px;}
+.advice-card .ac-text{font-size:13px;color:var(--text-dim);white-space:pre-line;line-height:1.6;}
+.exrow-textarea{font-family:'Inter';line-height:1.6;}
+/* ============ MOBILE APP LAYOUT ============ */
+@media (max-width:880px){
+  html,body{overflow-x:hidden;}
+  .sidebar{
+    width:100%;height:64px;min-height:64px;flex-direction:row;position:fixed;bottom:0;top:auto;
+    border-right:none;border-top:1px solid var(--border);overflow-x:auto;overflow-y:hidden;
+    -webkit-overflow-scrolling:touch;box-shadow:0 -10px 26px rgba(0,0,0,.4);z-index:200;
+    padding-bottom:env(safe-area-inset-bottom);background:var(--bg2);
+  }
+  .sidebar::-webkit-scrollbar{display:none;}
+  .sb-logo,.sb-user,.nav-section,.sb-bottom{display:none;}
+  .sidebar{display:flex;align-items:stretch;justify-content:flex-start;padding:0 4px;}
+  .sidebar{touch-action:pan-x;overscroll-behavior-x:contain;-webkit-tap-highlight-color:transparent;}
+  #nav-container{display:flex;align-items:stretch;width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;}
+  #nav-container::-webkit-scrollbar{display:none;}
+  .nav-item{flex-direction:column;justify-content:center;gap:3px;border-left:none;border-top:3px solid transparent;font-size:9.5px;padding:8px 12px;text-align:center;flex:none;min-width:62px;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:rgba(212,175,55,.25);}
+  .nav-item.active{border-top-color:var(--gold);border-left:none;background:transparent;color:var(--gold-soft);font-weight:700;}
+  .nav-icon{font-size:18px;display:flex;align-items:center;justify-content:center;width:34px;height:24px;margin:0 auto;border-radius:8px;transition:background .12s;}
+  .nav-item.active .nav-icon{background:var(--gold-dim2);}
+  .nav-dot{position:absolute;top:4px;right:10px;margin-left:0;}
+
+  .mobile-topbar{
+    display:flex;align-items:center;gap:10px;position:fixed;top:0;left:0;right:0;height:56px;
+    padding:0 14px;padding-top:env(safe-area-inset-top);background:rgba(20,18,16,.92);backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--border);z-index:150;
+  }
+  .mobile-topbar .avatar{width:30px;height:30px;flex:none;}
+  .mtb-info{min-width:0;}
+  .mtb-name{font-size:12.5px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px;}
+  .mtb-role{font-size:9.5px;color:var(--gold-soft);text-transform:uppercase;letter-spacing:.5px;}
+  .mtb-brand{margin-left:auto;font-family:'Cormorant Garamond',serif;font-weight:700;font-size:15px;letter-spacing:1.5px;color:var(--gold-soft);white-space:nowrap;}
+  .mtb-logout{flex:none;width:34px;height:34px;border-radius:9px;background:var(--red-dim);border:1px solid rgba(217,113,107,.3);color:var(--red);font-size:15px;display:flex;align-items:center;justify-content:center;margin-left:6px;}
+
+  .main{margin-left:0;max-width:100vw;padding:calc(56px + env(safe-area-inset-top) + 14px) 12px calc(80px + env(safe-area-inset-bottom)) 12px;}
+  .page-header{flex-direction:column;align-items:stretch;gap:10px;}
+  .page-header .btn{width:100%;}
+  .page-title{font-size:23px;}
+  .page-sub{font-size:11.5px;}
+
+  .cards-row{gap:8px;}
+  .cards-4,.cards-3,.cards-2{grid-template-columns:1fr 1fr;}
+  .ring-grid{grid-template-columns:repeat(3,1fr);gap:8px;}
+  .ring{width:78px;height:78px;}
+  .ring-inner{width:60px;height:60px;}
+  .ring-inner b{font-size:14px;}
+  .client-grid{grid-template-columns:1fr;}
+  .anketa-grid{grid-template-columns:1fr;}
+  .form-row-2,.form-row-3{grid-template-columns:1fr;}
+
+  .card{padding:14px;}
+  .card-value{font-size:24px;}
+  .chart-card{padding:14px;}
+  .chart-box{height:190px;}
+  .chat-box{height:62vh;}
+  .modal-overlay{padding:0;align-items:flex-end;}
+  .modal-box{padding:18px;max-width:100vw;width:100%;border-radius:18px 18px 0 0;max-height:88vh;}
+
+  .cal-grid{gap:3px;}
+  .cal-day{font-size:10.5px;border-radius:6px;}
+  .cal-dow{font-size:9px;}
+
+  /* tables become stacked cards on a phone instead of scrolling sideways */
+  .table-scroll table,.table-scroll thead,.table-scroll tbody,.table-scroll tr,.table-scroll th,.table-scroll td{display:block;width:100%;}
+  .table-scroll thead{display:none;}
+  .table-scroll tr{background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom:10px;}
+  .table-scroll td{display:flex;justify-content:space-between;align-items:center;border-bottom:1px dashed var(--border-soft);padding:7px 0;font-size:12.5px;gap:10px;}
+  .table-scroll td:last-child{border-bottom:none;justify-content:flex-end;}
+  .table-scroll td::before{content:attr(data-label);color:var(--text-muted);font-size:10.5px;text-transform:uppercase;letter-spacing:.4px;flex:none;}
+
+  .swatch{width:42px;height:42px;}
+  .photo-thumb{height:64px;}
+  .bubble{max-width:84%;}
+}
+@media (max-width:420px){
+  .cards-4,.cards-3,.cards-2{grid-template-columns:1fr 1fr;gap:8px;}
+  .ring-grid{gap:6px;}
+  .ring{width:68px;height:68px;}
+  .ring-inner{width:52px;height:52px;}
+  .ring-inner b{font-size:13px;}
+  .ring-inner span{font-size:8.5px;}
+  .card{padding:12px;}
+  .card-value{font-size:21px;}
+  .cal-day{font-size:9.5px;}
+  .chart-card,.card{padding:12px;}
+  .chart-box{height:170px;}
+  .page-title{font-size:21px;}
+  .brand-mark{font-size:27px;}
+  .auth-card{padding:26px 20px;}
+}
+</style>
+</head>
+<body>
+<div id="bg-layer" class="bg-layer"></div>
+
+<div id="screen-login" class="auth-wrap hidden">
+  <div class="auth-bg"><img src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=1600&q=60" alt=""></div>
+  <div class="auth-card">
+    <div class="brand">
+      <div class="brand-mark">VI FIT CLUB</div>
+      <div class="brand-sub">Личный кабинет клиента фитнес-тренера</div>
+    </div>
+    <div class="tabswitch">
+      <button id="tab-login-client" class="active" onclick="setLoginTab('client')">Я клиент</button>
+      <button id="tab-login-trainer" onclick="setLoginTab('trainer')">Я тренер</button>
+    </div>
+    <button class="yandex-btn" onclick="toast('Вход через Яндекс ID появится позже. Сейчас используйте логин и пароль ниже.')">
+      <span class="yico">Я</span> Войти через Яндекс ID
+    </button>
+    <div class="or-line">или по логину</div>
+    <div class="form-group"><label>Логин</label><input type="text" id="login-username" placeholder="например, anna"></div>
+    <div class="form-group"><label>Пароль</label><input type="password" id="login-password" placeholder="••••••••"></div>
+    <button class="btn btn-gold btn-block" onclick="doLogin()">Войти</button>
+    <div id="login-error" class="hint" style="color:var(--red);margin-top:10px;display:none;"></div>
+    <div class="auth-foot" id="login-foot-client">
+      Нет аккаунта? Получите код-приглашение у тренера —
+      <a href="#" onclick="showScreen('screen-invite');return false;">зарегистрироваться</a>
+    </div>
+    <div class="auth-foot hidden" id="login-foot-trainer">
+      Первый запуск? <a href="#" onclick="showScreen('screen-setup');return false;">Создать профиль тренера</a>
+    </div>
+  </div>
+</div>
+
+<div id="screen-setup" class="auth-wrap hidden">
+  <div class="auth-bg"><img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?auto=format&fit=crop&w=1600&q=60" alt=""></div>
+  <div class="auth-card">
+    <div class="brand">
+      <div class="brand-mark">VI FIT CLUB</div>
+      <div class="brand-sub">Настройка профиля тренера</div>
+    </div>
+    <div class="note-box">Это локальная демо-версия: данные хранятся только в этом браузере (без сервера). Здесь вы создаёте свой профиль тренера — главный аккаунт, который видит всех клиентов.</div>
+    <div class="form-group"><label>Ваше имя</label><input type="text" id="setup-name" placeholder="Иван Петров"></div>
+    <div class="form-group"><label>Логин</label><input type="text" id="setup-username" placeholder="coach"></div>
+    <div class="form-group"><label>Пароль</label><input type="password" id="setup-password" placeholder="придумайте пароль"></div>
+    <button class="btn btn-gold btn-block" onclick="doTrainerSetup()">Создать профиль тренера</button>
+    <div class="auth-foot"><a href="#" onclick="showScreen('screen-login');setLoginTab('trainer');return false;">У меня уже есть аккаунт — войти</a></div>
+  </div>
+</div>
+
+<div id="screen-invite" class="auth-wrap hidden">
+  <div class="auth-bg"><img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1600&q=60" alt=""></div>
+  <div class="auth-card">
+    <div class="brand">
+      <div class="brand-mark">VI FIT CLUB</div>
+      <div class="brand-sub">Регистрация нового клиента</div>
+    </div>
+    <div class="note-box">Регистрация открывается по коду-приглашению от вашего тренера. Введите код, чтобы начать короткую анкету — она поможет тренеру составить программу именно для вас.</div>
+    <div class="form-group"><label>Код приглашения</label><input type="text" id="invite-code-input" placeholder="например, A1B2C3" style="text-transform:uppercase;letter-spacing:2px;"></div>
+    <div id="invite-error" class="hint" style="color:var(--red);display:none;margin-bottom:10px;"></div>
+    <button class="btn btn-gold btn-block" onclick="checkInviteCode()">Продолжить</button>
+    <div class="auth-foot"><a href="#" onclick="showScreen('screen-login');return false;">Назад ко входу</a></div>
+  </div>
+</div>
+
+<div id="screen-anketa" class="auth-wrap hidden">
+  <div class="auth-bg"><img src="https://images.unsplash.com/photo-1517344884509-a0c97ec11bcc?auto=format&fit=crop&w=1600&q=60" alt=""></div>
+  <div class="auth-card wide">
+    <div class="brand" style="margin-bottom:18px;">
+      <div class="brand-mark" style="font-size:26px;">АНКЕТА КЛИЕНТА</div>
+      <div class="brand-sub">шаг <span id="wiz-step-num">1</span> из 4</div>
+    </div>
+    <div class="wizard-steps">
+      <div id="wstep-0" class="done"></div><div id="wstep-1"></div><div id="wstep-2"></div><div id="wstep-3"></div>
+    </div>
+    <div id="wizard-body"></div>
+  </div>
+</div>
+<div id="app" class="hidden">
+  <div class="mobile-topbar" id="mobile-topbar">
+    <img id="mtb-avatar" class="avatar" src="" width="30" height="30">
+    <div class="mtb-info">
+      <div class="mtb-name" id="mtb-name">—</div>
+      <div class="mtb-role" id="mtb-role">—</div>
+    </div>
+    <div class="mtb-brand">VI FIT CLUB</div>
+    <button class="mtb-logout" onclick="requestLogout()" title="Выйти">⏻</button>
+  </div>
+  <div class="sidebar" id="sidebar">
+    <div class="sb-logo">
+      <div class="sb-mark">VI FIT CLUB</div>
+      <div class="sb-sub">Личный кабинет</div>
+    </div>
+    <div class="sb-user">
+      <img id="sb-avatar" class="avatar" src="" width="38" height="38">
+      <div>
+        <div class="nm" id="sb-name">—</div>
+        <div class="rl" id="sb-role">—</div>
+      </div>
+    </div>
+    <div id="nav-container"></div>
+    <div class="sb-bottom">
+      <button class="btn btn-ghost btn-block btn-sm" onclick="requestLogout()">Выйти</button>
+    </div>
+  </div>
+
+  <div class="main" id="main">
+
+    <div class="page" id="page-overview">
+      <div class="page-header">
+        <div><div class="page-title">Привет, <span id="ov-name"></span></div><div class="page-sub" id="ov-date"></div></div>
+        <button class="btn btn-gold" onclick="openWeightModal()">+ Записать вес</button>
+      </div>
+      <div class="banner">
+        <div class="eyebrow">Цель</div>
+        <div class="b-title" id="ov-goal-text">—</div>
+      </div>
+      <div class="advice-card" id="ov-advice-card">
+        <div class="ac-title">💬 Рекомендации тренера</div>
+        <div class="ac-text" id="ov-advice-text">—</div>
+      </div>
+      <div class="cards-row cards-4" id="ov-cards"></div>
+      <div class="chart-card">
+        <div class="chart-title">Динамика веса</div>
+        <div class="chart-box"><canvas id="ov-weight-chart"></canvas></div>
+      </div>
+    </div>
+
+    <div class="page" id="page-nutrition">
+      <div class="page-header">
+        <div><div class="page-title">Питание <span>сегодня</span></div><div class="page-sub">Записывайте каждый приём пищи — это займёт 10 секунд</div></div>
+        <button class="btn btn-gold" onclick="openMealModal()">+ Добавить приём пищи</button>
+      </div>
+      <div class="ring-grid" id="macro-rings"></div>
+      <div class="chart-card">
+        <div class="chart-title">Приёмы пищи сегодня</div>
+        <div id="meals-today-list"></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Калории за 14 дней</div>
+        <div class="chart-box"><canvas id="nutrition-trend-chart"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Дневная цель по калориям и БЖУ</div>
+        <div class="form-row form-row-3">
+          <div class="form-group"><label>Калории, ккал</label><input type="number" id="goal-cal" onchange="updateNutritionGoal()"></div>
+          <div class="form-group"><label>Белки, г</label><input type="number" id="goal-protein" onchange="updateNutritionGoal()"></div>
+          <div class="form-group"><label>Углеводы, г</label><input type="number" id="goal-carbs" onchange="updateNutritionGoal()"></div>
+        </div>
+        <div class="form-group" style="max-width:200px"><label>Жиры, г</label><input type="number" id="goal-fat" onchange="updateNutritionGoal()"></div>
+      </div>
+    </div>
+
+    <div class="page" id="page-nutrition-plan">
+      <div class="page-header"><div><div class="page-title">План питания</div><div class="page-sub">Составлен тренером — с учётом ваших целей и читмилов</div></div></div>
+      <div class="chart-card" id="client-nutrition-plan-view"></div>
+    </div>
+
+    <div class="page" id="page-workouts">
+      <div class="page-header">
+        <div><div class="page-title">Тренировки</div><div class="page-sub">Журнал ваших самостоятельных тренировок</div></div>
+        <button class="btn btn-gold" onclick="openWorkoutModal()">+ Записать тренировку</button>
+      </div>
+      <div class="cards-row cards-3" id="wo-cards"></div>
+      <div class="chart-card">
+        <div class="chart-title">Тренировки по неделям</div>
+        <div class="chart-box"><canvas id="workouts-weekly-chart"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Последние тренировки</div>
+        <div id="workouts-list"></div>
+      </div>
+    </div>
+
+    <div class="page" id="page-workout-plan">
+      <div class="page-header"><div><div class="page-title">Мой план тренировок</div><div class="page-sub">Программа от вашего тренера на неделю</div></div></div>
+      <div class="chart-card" id="client-plan-view"></div>
+    </div>
+
+    <div class="page" id="page-schedule">
+      <div class="page-header">
+        <div><div class="page-title">Запись на тренировки</div><div class="page-sub">Выберите день в календаре или запишитесь напрямую</div></div>
+        <button class="btn btn-gold" onclick="openBookModal()">+ Записаться</button>
+      </div>
+      <div class="chart-card" id="client-cal"></div>
+      <div class="chart-card">
+        <div class="chart-title">Ближайшие записи</div>
+        <div id="schedule-upcoming"></div>
+      </div>
+    </div>
+
+    <div class="page" id="page-progress">
+      <div class="page-header">
+        <div><div class="page-title">Прогресс к цели</div><div class="page-sub">Вес и путь к целевому показателю</div></div>
+        <button class="btn btn-gold" onclick="openWeightModal()">+ Записать вес</button>
+      </div>
+      <div class="card" style="margin-bottom:18px;">
+        <div class="card-title">Прогресс</div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px;">
+          <span id="pr-start">Старт: —</span><span id="pr-pct" style="color:var(--gold-soft);font-weight:700;">0%</span><span id="pr-goal">Цель: —</span>
+        </div>
+        <div class="progressbar"><i id="pr-bar" style="width:0%"></i></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">История веса</div>
+        <div class="chart-box"><canvas id="pr-weight-chart"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Изменение веса между записями</div>
+        <div class="chart-box"><canvas id="weight-delta-chart"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Все записи</div>
+        <div id="weight-log-list"></div>
+      </div>
+    </div>
+
+    <div class="page" id="page-messages-client">
+      <div class="page-header"><div><div class="page-title">Сообщения</div><div class="page-sub">Чат с вашим тренером</div></div></div>
+      <div class="chart-card">
+        <div class="chat-box">
+          <div class="chat-thread" id="cm-thread"></div>
+          <div class="chat-attach-preview" id="cm-attach-preview"></div>
+          <div class="chat-input-row">
+            <button class="btn-icon" onclick="chatFileRole='client';document.getElementById('chat-file-input').click()">📎</button>
+            <textarea id="cm-input" placeholder="Написать тренеру..."></textarea>
+            <button class="btn btn-gold btn-sm" onclick="sendClientMessage()">Отправить</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page" id="page-payments-client">
+      <div class="page-header"><div><div class="page-title">Оплата</div><div class="page-sub">Ваш тариф и история платежей</div></div></div>
+      <div class="cards-row cards-4" id="pc-cards"></div>
+      <div class="chart-card"><div class="chart-title">История платежей</div><div id="pc-payments-list"></div></div>
+    </div>
+
+    <div class="page" id="page-anketa-view">
+      <div class="page-header">
+        <div><div class="page-title">Моя анкета</div><div class="page-sub">Эти данные видит ваш тренер</div></div>
+        <button class="btn btn-ghost" onclick="openEditAnketaModal()">✏️ Редактировать</button>
+      </div>
+      <div class="card"><div class="anketa-grid" id="anketa-view-grid"></div></div>
+    </div>
+
+    <div class="page" id="page-theme">
+      <div class="page-header"><div><div class="page-title">Оформление</div><div class="page-sub">Настройте внешний вид своего кабинета</div></div></div>
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-title">Аватар</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;" id="theme-avatars"></div>
+        <div style="margin-top:12px;">
+          <label class="btn btn-ghost btn-sm btn-upload">📷 Загрузить своё фото<input type="file" accept="image/*" style="display:none" onchange="handleAvatarUpload(this)"></label>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-title">Цветовой акцент</div>
+        <div class="swatch-grid" id="theme-swatches"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Фон кабинета</div>
+        <div class="photo-grid" id="theme-photos"></div>
+        <div style="margin-top:12px;">
+          <label class="btn btn-ghost btn-sm btn-upload">📷 Загрузить своё фото для фона<input type="file" accept="image/*" style="display:none" onchange="handleBgPhotoUpload(this)"></label>
+        </div>
+        <div class="hint">Фото хранится локально в этом браузере и видно только вам.</div>
+      </div>
+    </div>
+
+    <div class="page" id="page-clients">
+      <div class="page-header">
+        <div><div class="page-title">Мои <span>клиенты</span></div><div class="page-sub">Отслеживайте прогресс каждого клиента</div></div>
+        <button class="btn btn-gold" onclick="showPage('invites')">+ Пригласить клиента</button>
+      </div>
+      <div class="client-grid" id="clients-grid"></div>
+    </div>
+    <div class="page" id="page-client-detail">
+      <div class="page-header">
+        <div><div class="page-title" id="cd-name">—</div><div class="page-sub" id="cd-sub">—</div></div>
+        <button class="btn btn-ghost" onclick="showPage('clients')">← К списку клиентов</button>
+      </div>
+      <div class="cards-row cards-4" id="cd-cards"></div>
+      <div class="chart-card">
+        <div class="chart-title">Динамика веса</div>
+        <div class="chart-box"><canvas id="cd-weight-chart"></canvas></div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-title">Рекомендации для клиента <span style="color:var(--text-muted);font-weight:400;">(клиент это видит)</span></div>
+        <textarea id="cd-advice" style="min-height:80px" onchange="saveCoachAdvice()" placeholder="Например: на этой неделе делаем упор на технику, спать не менее 7 часов..."></textarea>
+      </div>
+
+      <div class="chart-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <div class="chart-title" style="margin:0;">План тренировок</div>
+        </div>
+        <div id="plan-editor"></div>
+      </div>
+
+      <div class="chart-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <div class="chart-title" style="margin:0;">План питания <span style="color:var(--text-muted);font-weight:400;">(можно отмечать читмилы)</span></div>
+        </div>
+        <div id="nutrition-plan-editor"></div>
+      </div>
+
+      <div class="card" style="margin-bottom:18px;">
+        <div class="card-title">Анкета клиента</div>
+        <div class="anketa-grid" id="cd-anketa-grid"></div>
+      </div>
+      <div class="cards-row cards-2">
+        <div class="chart-card" style="margin-bottom:0">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <div class="chart-title" style="margin:0;">Тариф и оплата</div>
+            <button class="btn-sm btn-ghost" onclick="openPackageModal()">Изменить тариф</button>
+          </div>
+          <div id="cd-package-info"></div>
+        </div>
+        <div class="chart-card" style="margin-bottom:0">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <div class="chart-title" style="margin:0;">Платежи</div>
+            <button class="btn-sm btn-ghost" onclick="openPaymentModal()">+ Платёж</button>
+          </div>
+          <div id="cd-payments-list"></div>
+        </div>
+      </div>
+      <div class="cards-row cards-2">
+        <div class="chart-card" style="margin-bottom:0">
+          <div class="chart-title">Питание — последние записи</div>
+          <div id="cd-meals-list"></div>
+        </div>
+        <div class="chart-card" style="margin-bottom:0">
+          <div class="chart-title">Тренировки — последние записи</div>
+          <div id="cd-workouts-list"></div>
+        </div>
+      </div>
+      <div class="chart-card" style="margin-top:18px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <div class="chart-title" style="margin:0;">Сообщения</div>
+          <button class="btn-sm btn-ghost" onclick="openTrainerThreadFromDetail()">Открыть чат →</button>
+        </div>
+        <div class="hint">Откроется в разделе «Сообщения».</div>
+      </div>
+      <div class="chart-card" style="margin-top:18px;">
+        <div class="chart-title">Личные заметки тренера <span style="color:var(--text-muted);font-weight:400;">(клиент не видит)</span></div>
+        <textarea id="cd-notes" style="min-height:90px" onchange="saveTrainerNotes()"></textarea>
+      </div>
+    </div>
+
+    <div class="page" id="page-calendar">
+      <div class="page-header">
+        <div><div class="page-title">Календарь</div><div class="page-sub">Все записи клиентов на тренировки</div></div>
+        <button class="btn btn-gold" onclick="openAddSessionModal()">+ Добавить запись</button>
+      </div>
+      <div class="chart-card" id="trainer-cal"></div>
+      <div class="chart-card">
+        <div class="chart-title">Ближайшие записи</div>
+        <div id="trainer-cal-upcoming"></div>
+      </div>
+    </div>
+
+    <div class="page" id="page-payments-trainer">
+      <div class="page-header"><div><div class="page-title">Оплата</div><div class="page-sub">Тарифы и платежи клиентов</div></div></div>
+      <div class="chart-card table-scroll">
+        <table>
+          <thead><tr><th>Клиент</th><th>Тариф</th><th>Цена</th><th>Оплачено</th><th>К оплате</th><th>Занятий</th><th></th></tr></thead>
+          <tbody id="payments-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="page" id="page-messages-trainer">
+      <div class="page-header"><div><div class="page-title">Сообщения</div><div class="page-sub">Переписка с клиентами</div></div></div>
+      <div id="tm-inbox-view">
+        <div class="chart-card"><div id="tm-inbox"></div></div>
+      </div>
+      <div id="tm-thread-view" class="hidden">
+        <div class="chart-card">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+            <button class="btn-icon" onclick="closeTrainerThread()">←</button>
+            <div class="chart-title" id="tm-thread-name" style="margin:0;">—</div>
+          </div>
+          <div class="chat-box">
+            <div class="chat-thread" id="tm-thread"></div>
+            <div class="chat-attach-preview" id="tm-attach-preview"></div>
+            <div class="chat-input-row">
+              <button class="btn-icon" onclick="chatFileRole='trainer';document.getElementById('chat-file-input').click()">📎</button>
+              <textarea id="tm-input" placeholder="Написать сообщение..."></textarea>
+              <button class="btn btn-gold btn-sm" onclick="sendTrainerMessage()">Отправить</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page" id="page-invites">
+      <div class="page-header">
+        <div><div class="page-title">Приглашения</div><div class="page-sub">Создайте код и передайте его клиенту — он зарегистрируется и заполнит анкету сам</div></div>
+        <button class="btn btn-gold" onclick="generateInvite()">+ Новый код</button>
+      </div>
+      <div class="chart-card"><div id="invites-list"></div></div>
+    </div>
+
+    <div class="page" id="page-theme-trainer">
+      <div class="page-header"><div><div class="page-title">Оформление</div><div class="page-sub">Настройте внешний вид своего кабинета тренера</div></div></div>
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-title">Аватар</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;" id="theme-trainer-avatars"></div>
+        <div style="margin-top:12px;">
+          <label class="btn btn-ghost btn-sm btn-upload">📷 Загрузить своё фото<input type="file" accept="image/*" style="display:none" onchange="handleTrainerAvatarUpload(this)"></label>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-title">Цветовой акцент</div>
+        <div class="swatch-grid" id="theme-trainer-swatches"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Фон кабинета</div>
+        <div class="photo-grid" id="theme-trainer-photos"></div>
+        <div style="margin-top:12px;">
+          <label class="btn btn-ghost btn-sm btn-upload">📷 Загрузить своё фото для фона<input type="file" accept="image/*" style="display:none" onchange="handleTrainerBgPhotoUpload(this)"></label>
+        </div>
+        <div class="hint">Фото хранится локально в этом браузере.</div>
+      </div>
+    </div>
+
+    <div class="page" id="page-trainer-profile">
+      <div class="page-header"><div><div class="page-title">Профиль тренера</div></div></div>
+      <div class="card" style="max-width:480px;">
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px;">
+          <img id="tp-avatar-preview" class="avatar" src="" width="56" height="56">
+          <div class="hint" style="margin:0;">Изменить фото и фон можно в разделе «Оформление»</div>
+        </div>
+        <div class="form-group"><label>Имя</label><input type="text" id="tp-name" onchange="saveTrainerProfile()"></div>
+        <div class="form-group"><label>О себе</label><textarea id="tp-bio" onchange="saveTrainerProfile()" placeholder="Специализация, опыт, подход к работе..."></textarea></div>
+        <div class="hint">Логин: <b id="tp-login"></b></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<input type="file" id="chat-file-input" multiple style="display:none" onchange="handleChatFiles(this.files)">
+<div id="modal-root"></div>
+<div id="toast" class="toast"></div>
+
+<style>
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--bg4);border:1px solid var(--gold-dim2);color:var(--text);padding:11px 20px;border-radius:10px;font-size:13px;z-index:2000;box-shadow:var(--shadow);opacity:0;transition:opacity .25s, transform .25s;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(-6px);}
+.modal-overlay{position:fixed;inset:0;background:rgba(5,5,5,.7);display:flex;align-items:center;justify-content:center;z-index:1000;padding:20px;backdrop-filter:blur(2px);}
+.modal-box{background:var(--bg2);border:1px solid var(--gold-dim2);border-radius:16px;padding:26px;max-width:480px;width:100%;max-height:85vh;overflow-y:auto;box-shadow:0 30px 80px rgba(0,0,0,.6);}
+.modal-title{font-family:'Cormorant Garamond',serif;font-size:21px;font-weight:600;margin-bottom:16px;}
+.modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px;}
+</style>
+<script>
+const DB_KEY = 'goldclub_db_v1';
+const SESSION_KEY = 'goldclub_session_v1';
+let DB = null;
+let SESSION = null;
+let ovChart=null, prChart=null, cdChart=null, nutritionTrendChart=null, workoutsWeeklyChart=null, weightDeltaChart=null;
+let chatFileRole = 'client';
+let chatPendingFiles = {client:[], trainer:[]};
+
+function loadDB(){ try{ DB = JSON.parse(localStorage.getItem(DB_KEY)) || null; }catch(e){ DB = null; } }
+function saveDB(){ localStorage.setItem(DB_KEY, JSON.stringify(DB)); }
+function loadSession(){ try{ SESSION = JSON.parse(localStorage.getItem(SESSION_KEY)) || null; }catch(e){ SESSION = null; } }
+function saveSession(){ localStorage.setItem(SESSION_KEY, JSON.stringify(SESSION)); }
+function clearSession(){ localStorage.removeItem(SESSION_KEY); SESSION=null; }
+
+function uid(p){ return p+'_'+Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+function todayStr(){ return new Date().toISOString().slice(0,10); }
+function fmtDate(d){ const dt = new Date(d+'T00:00:00'); return dt.toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric'}); }
+function daysSince(d){ return Math.floor((new Date(todayStr()) - new Date(d))/86400000); }
+function pad2(n){ return n<10?'0'+n:''+n; }
+function ymd(y,m,d){ return `${y}-${pad2(m+1)}-${pad2(d)}`; }
+function escapeHtml(s){ const d=document.createElement('div'); d.textContent=s||''; return d.innerHTML; }
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(()=>t.classList.remove('show'), 2600);
+}
+function commonChartOptions(extra){
+  return Object.assign({responsive:true, maintainAspectRatio:false,
+    plugins:{legend:{labels:{color:'#A79F8C', font:{size:11}}}},
+    scales:{x:{grid:{color:'#1F1B16'}, ticks:{color:'#6E6657', font:{size:10}, maxTicksLimit: window.innerWidth<480?5:8}},
+            y:{grid:{color:'#1F1B16'}, ticks:{color:'#6E6657'}}}
+  }, extra||{});
+}
+function chartLibReady(){ return typeof Chart !== 'undefined'; }
+function drawChartUnavailable(ctx){
+  try{
+    const canvas = ctx.canvas;
+    const w = canvas.clientWidth || canvas.parentElement.clientWidth || 280;
+    const h = canvas.clientHeight || 190;
+    canvas.width = w; canvas.height = h;
+    ctx.clearRect(0,0,w,h);
+    ctx.fillStyle = '#6E6657';
+    ctx.font = '12.5px Inter, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('График недоступен (нет связи с сетью)', w/2, h/2);
+  }catch(e){ /* canvas not ready, ignore */ }
+}
+function stepperHtml(id, value, min, step){
+  return `<div class="stepper"><button type="button" class="btn-icon" onclick="stepChange('${id}',${-step})">−</button>
+    <input type="number" id="${id}" value="${value}">
+    <button type="button" class="btn-icon" onclick="stepChange('${id}',${step})">+</button></div>`;
+}
+function stepChange(id, delta){
+  const el = document.getElementById(id);
+  let v = parseFloat(el.value)||0;
+  v = Math.max(0, Math.round((v+delta)*100)/100);
+  el.value = v;
+}
+
+/* THEMES */
+const THEMES = [
+  {id:'gold', name:'Gold Noir', accent:'#D4AF37', soft:'#E9CB6E', deep:'#B8902A'},
+  {id:'emerald', name:'Emerald Noir', accent:'#4FAE8A', soft:'#7DCBAE', deep:'#357A60'},
+  {id:'sapphire', name:'Royal Sapphire', accent:'#5B8DEF', soft:'#8AAEF5', deep:'#3B63B0'},
+  {id:'rose', name:'Rose Gold', accent:'#D89A9A', soft:'#E6BABA', deep:'#B96E6E'},
+  {id:'platinum', name:'Platinum', accent:'#C7CDD6', soft:'#DEE2E8', deep:'#9AA1AC'},
+  {id:'bronze', name:'Bronze Sand', accent:'#C08552', soft:'#D6A87E', deep:'#8F5E36'}
+];
+const BG_PHOTOS = {
+  gym:'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=1600&q=60',
+  yoga:'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&w=1600&q=60',
+  run:'https://images.unsplash.com/photo-1502224562085-639556652f33?auto=format&fit=crop&w=1600&q=60',
+  studio:'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1600&q=60',
+  morning:'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?auto=format&fit=crop&w=1600&q=60'
+};
+function hexToRgb(hex){ hex=hex.replace('#',''); const num=parseInt(hex,16); return {r:(num>>16)&255,g:(num>>8)&255,b:num&255}; }
+function hexToRgba(hex,a){ const {r,g,b}=hexToRgb(hex); return `rgba(${r},${g},${b},${a})`; }
+function applyTheme(theme){
+  const t = THEMES.find(x=>x.id===(theme&&theme.accent)) || THEMES[0];
+  const root = document.documentElement.style;
+  root.setProperty('--gold', t.accent);
+  root.setProperty('--gold-soft', t.soft);
+  root.setProperty('--gold-deep', t.deep);
+  root.setProperty('--gold-dim', hexToRgba(t.accent,0.10));
+  root.setProperty('--gold-dim2', hexToRgba(t.accent,0.22));
+  const layer = document.getElementById('bg-layer');
+  const photoUrl = theme && (theme.customPhoto || (theme.photo ? BG_PHOTOS[theme.photo] : null));
+  const tint = `radial-gradient(ellipse at 15% -10%, ${hexToRgba(t.accent,0.16)} 0%, transparent 45%), radial-gradient(ellipse at 100% 110%, ${hexToRgba(t.accent,0.12)} 0%, transparent 50%)`;
+  if(photoUrl){
+    layer.style.background = `${tint}, linear-gradient(rgba(10,10,11,.82),rgba(10,10,11,.9)), url('${photoUrl}') center/cover no-repeat`;
+  } else {
+    layer.style.background = `${tint}, var(--bg)`;
+  }
+}
+
+/* PACKAGES / SESSIONS */
+const PACKAGES = {
+  individual:{label:'Индивидуальное занятие', sessions:null},
+  group:{label:'Групповое занятие', sessions:null},
+  online:{label:'Онлайн-наставничество', sessions:null},
+  pack8:{label:'Блок 8 занятий', sessions:8},
+  pack12:{label:'Блок 12 занятий', sessions:12},
+  pack20:{label:'Блок 20 занятий', sessions:20}
+};
+const SESSION_TYPES = {individual:'Индивидуальное', group:'Групповое', online:'Онлайн'};
+const SESSION_STATUS_LABELS = {planned:'Запланировано', done:'Проведено', cancelled:'Отменено'};
+function countCompletedSessions(c){ return DB.sessions.filter(s=>s.clientId===c.id && s.status==='done' && s.date>=c.package.startDate).length; }
+function paymentStatus(c){
+  const paid = c.payments.reduce((s,p)=>s+p.amount,0);
+  const due = Math.max(0, (c.package.totalPrice||0)-paid);
+  const used = countCompletedSessions(c);
+  const left = c.package.sessionsTotal!=null ? Math.max(0, c.package.sessionsTotal-used) : null;
+  return {paid, due, used, left};
+}
+
+/* WORKOUT PLAN / NUTRITION PLAN LIBRARIES */
+const WEEKDAYS = [['mon','Пн'],['tue','Вт'],['wed','Ср'],['thu','Чт'],['fri','Пт'],['sat','Сб'],['sun','Вс']];
+const EXERCISE_LIBRARY = ['Жим штанги лёжа','Приседания со штангой','Тяга штанги в наклоне','Жим гантелей сидя','Подъём гантелей на бицепс','Тяга верхнего блока','Жим ногами','Выпады','Планка','Отжимания','Подтягивания','Скручивания','Гиперэкстензия','Махи гантелями в стороны','Румынская тяга','Французский жим','Велоэргометр / кардио','Берпи','Становая тяга','Жим штанги стоя'];
+const MEAL_LABELS = ['Завтрак','Обед','Ужин','Перекус'];
+function emptyWorkoutPlan(){ const o={}; WEEKDAYS.forEach(([k])=>{o[k]={rest:false, exercises:[]};}); return o; }
+function emptyNutritionPlan(){ const o={}; WEEKDAYS.forEach(([k])=>{o[k]=[];}); return o; }
+function todayWeekdayKey(){ return WEEKDAYS[(new Date().getDay()+6)%7][0]; }
+
+/* DATA DEFAULTS / MIGRATION */
+function ensureClientDefaults(c){
+  c.theme = c.theme || {accent:'gold', photo:null, customPhoto:null};
+  if(c.theme.customPhoto===undefined) c.theme.customPhoto=null;
+  c.messages = c.messages || [];
+  c.lastSeen = c.lastSeen || {client:null, trainer:null};
+  c.package = c.package || {type:'individual', totalPrice:0, startDate:c.joined||todayStr(), sessionsTotal:null};
+  c.payments = c.payments || [];
+  c.workoutPlan = c.workoutPlan || emptyWorkoutPlan();
+  c.nutritionPlan = c.nutritionPlan || emptyNutritionPlan();
+  c.coachAdvice = c.coachAdvice || '';
+  return c;
+}
+function migrateDB(){
+  if(!DB) return;
+  DB.sessions = DB.sessions || [];
+  DB.clients.forEach(ensureClientDefaults);
+  if(DB.trainer){
+    DB.trainer.theme = DB.trainer.theme || {accent:'gold', photo:null, customPhoto:null};
+    if(DB.trainer.theme.customPhoto===undefined) DB.trainer.theme.customPhoto=null;
+    DB.trainer.avatar = DB.trainer.avatar || 'https://i.pravatar.cc/160?img=68';
+  }
+}
+
+/* DEMO SEED */
+function seedDemoClient(){
+  const today = new Date();
+  const weightLog = [];
+  let w = 84.5;
+  for(let i=20;i>=0;i--){ const d=new Date(today); d.setDate(d.getDate()-i*3); w-=(Math.random()*0.35+0.05); weightLog.push({date:d.toISOString().slice(0,10), weight:Math.round(w*10)/10}); }
+  const mealLog = [
+    {date:todayStr(), name:'Овсянка с бананом', calories:380, protein:12, carbs:62, fat:8},
+    {date:todayStr(), name:'Куриная грудка с рисом', calories:520, protein:45, carbs:55, fat:9}
+  ];
+  const workoutLog = [
+    {date:todayStr(), name:'Верх тела', duration:55, exercises:'Жим гантелей лёжа 4x10 16кг\nТяга верхнего блока 4x12\nОтжимания 3x15'},
+    {date:new Date(today.getTime()-2*86400000).toISOString().slice(0,10), name:'Ноги', duration:60, exercises:'Приседания со штангой 5x8 50кг\nВыпады 3x12\nИкры 4x20'}
+  ];
+  const id = uid('cl');
+  const startDate = new Date(today.getTime()-40*86400000).toISOString().slice(0,10);
+  const plan = emptyWorkoutPlan();
+  plan.mon = {rest:false, exercises:[{name:'Приседания со штангой', sets:4, reps:10, weight:40, rest:90},{name:'Выпады', sets:3, reps:12, weight:0, rest:60}]};
+  plan.wed = {rest:false, exercises:[{name:'Жим штанги лёжа', sets:4, reps:8, weight:35, rest:90},{name:'Тяга верхнего блока', sets:3, reps:12, weight:30, rest:60}]};
+  plan.sun = {rest:true, exercises:[]};
+  const npl = emptyNutritionPlan();
+  npl.mon = [{label:'Завтрак', desc:'Овсянка на воде с ягодами и орехами', calories:350, cheat:false},{label:'Обед', desc:'Куриная грудка, киноа, овощи на пару', calories:520, cheat:false}];
+  npl.sat = [{label:'Ужин', desc:'Читмил — можно позволить себе любимое блюдо в разумной порции', calories:700, cheat:true}];
+  return {
+    id, login:'anna', password: btoa('demo123'), name:'Анна Смирнова',
+    avatar:'https://i.pravatar.cc/160?img=47', joined: new Date(today.getTime()-60*86400000).toISOString().slice(0,10),
+    theme:{accent:'emerald', photo:'yoga', customPhoto:null},
+    anketa:{
+      age:29, gender:'Женский', height:167, startWeight:weightLog[0].weight, goalWeight:68,
+      health:'Лёгкая боль в пояснице при долгом сидении, без серьёзных диагнозов', meds:'Не принимает',
+      allergies:'Лактоза — переносит ограниченно', contraindications:'no', contraindicationsNote:'',
+      smoking:'Нет', alcohol:'Иногда, по праздникам', sleep:7, stress:3, activity:'Сидячая работа',
+      experience:'Начинающий', trainFreq:3, dislikes:'Не любит бег', mealsPerDay:3, diet:'Без особых ограничений',
+      mainGoal:'Снижение веса и тонус'
+    },
+    weightLog, mealLog, workoutLog,
+    nutritionGoal:{calories:1800, protein:120, carbs:170, fat:55},
+    trainerNotes:'Хорошо отзывается на силовые с умеренным весом. Следить за поясницей на приседе.',
+    coachAdvice:'Привет, Анна! На этой неделе делаем упор на технику приседа и спим не менее 7 часов. В субботу можно один читмил-приём пищи — без чувства вины 🙂',
+    workoutPlan: plan, nutritionPlan: npl,
+    package:{type:'pack12', totalPrice:48000, startDate, sessionsTotal:12},
+    payments:[{id:uid('pay'), date:startDate, amount:24000, method:'cashless', comment:'Предоплата 50%'}],
+    messages:[
+      {id:uid('msg'), from:'client', text:'Привет! Можно перенести завтрашнюю тренировку на вечер?', date:new Date(today.getTime()-2*86400000).toISOString()},
+      {id:uid('msg'), from:'trainer', text:'Да, конечно — давайте на 19:00.', date:new Date(today.getTime()-2*86400000+3600000).toISOString()}
+    ],
+    lastSeen:{client:null, trainer:null}
+  };
+}
+function initFreshDB(trainerName, trainerLogin, trainerPassword){
+  const demo = seedDemoClient();
+  const today = new Date();
+  const sessions = [
+    {id:uid('ses'), clientId:demo.id, date:new Date(today.getTime()-9*86400000).toISOString().slice(0,10), time:'18:00', type:'individual', status:'done', note:''},
+    {id:uid('ses'), clientId:demo.id, date:new Date(today.getTime()-2*86400000).toISOString().slice(0,10), time:'19:00', type:'individual', status:'done', note:''},
+    {id:uid('ses'), clientId:demo.id, date:new Date(today.getTime()+2*86400000).toISOString().slice(0,10), time:'18:30', type:'individual', status:'planned', note:''}
+  ];
+  DB = {
+    trainer:{ name:trainerName, login:trainerLogin, password: btoa(trainerPassword), bio:'Персональный тренер. Помогаю клиентам выстроить тренировки и питание под их образ жизни.', avatar:'https://i.pravatar.cc/160?img=68', theme:{accent:'gold', photo:null, customPhoto:null} },
+    inviteCodes:[ {code: genCode(), createdAt: todayStr(), used:true, usedBy: demo.id} ],
+    clients:[ demo ],
+    sessions
+  };
+  saveDB();
+}
+function genCode(){
+  const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let s=''; for(let i=0;i<6;i++) s+=chars[Math.floor(Math.random()*chars.length)];
+  return s;
+}
+
+/* ROUTING — AUTH SCREENS */
+function showScreen(id){
+  ['screen-login','screen-setup','screen-invite','screen-anketa'].forEach(s=>{ document.getElementById(s).classList.add('hidden'); });
+  document.getElementById('app').classList.add('hidden');
+  document.getElementById(id).classList.remove('hidden');
+}
+let loginTab = 'client';
+function setLoginTab(tab){
+  loginTab = tab;
+  document.getElementById('tab-login-client').classList.toggle('active', tab==='client');
+  document.getElementById('tab-login-trainer').classList.toggle('active', tab==='trainer');
+  document.getElementById('login-foot-client').classList.toggle('hidden', tab!=='client');
+  document.getElementById('login-foot-trainer').classList.toggle('hidden', tab!=='trainer');
+  document.getElementById('login-error').style.display='none';
+}
+function doLogin(){
+  const u = document.getElementById('login-username').value.trim();
+  const p = document.getElementById('login-password').value;
+  const err = document.getElementById('login-error');
+  if(!u || !p){ err.textContent='Введите логин и пароль'; err.style.display='block'; return; }
+  if(loginTab==='trainer'){
+    if(DB.trainer && DB.trainer.login===u && DB.trainer.password===btoa(p)){ SESSION={role:'trainer'}; saveSession(); enterApp(); return; }
+  } else {
+    const cl = DB.clients.find(c=>c.login===u);
+    if(cl && cl.password===btoa(p)){ SESSION={role:'client', clientId:cl.id}; saveSession(); enterApp(); return; }
+  }
+  err.textContent='Неверный логин или пароль'; err.style.display='block';
+}
+function doTrainerSetup(){
+  const name=document.getElementById('setup-name').value.trim();
+  const login=document.getElementById('setup-username').value.trim();
+  const pass=document.getElementById('setup-password').value;
+  if(!name||!login||!pass){ toast('Заполните все поля'); return; }
+  initFreshDB(name, login, pass);
+  SESSION={role:'trainer'}; saveSession();
+  enterApp();
+  toast('Профиль тренера создан. Демо-клиент добавлен для примера (логин anna / пароль demo123).');
+}
+function doLogout(){ clearSession(); location.reload(); }
+function requestLogout(){
+  openModal(`
+    <div class="modal-title">Выйти из профиля?</div>
+    <div class="hint" style="margin-bottom:6px;">Вы вернётесь на экран входа. Все данные останутся сохранены в этом браузере.</div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Отмена</button>
+      <button class="btn btn-danger" onclick="doLogout()">Выйти</button>
+    </div>
+  `);
+}
+
+/* INVITE + ANKETA WIZARD */
+let pendingInviteCode = null;
+let wizardData = { login:'', password:'', name:'', avatar:'https://i.pravatar.cc/160?img=12' };
+let wizardStep = 0;
+const AVATAR_OPTIONS = [12,47,5,8,15,23,33,44,52,9,16,28,19,36,41,55];
+
+function checkInviteCode(){
+  const code = document.getElementById('invite-code-input').value.trim().toUpperCase();
+  const err = document.getElementById('invite-error');
+  const inv = DB.inviteCodes.find(i=>i.code===code && !i.used);
+  if(!inv){ err.textContent='Код не найден или уже использован. Уточните у тренера.'; err.style.display='block'; return; }
+  pendingInviteCode = code;
+  wizardStep = 0;
+  wizardData = { login:'', password:'', name:'', avatar:'https://i.pravatar.cc/160?img='+(Math.floor(Math.random()*60)+1) };
+  showScreen('screen-anketa');
+  renderWizardStep();
+}
+function renderWizardStep(){
+  document.getElementById('wiz-step-num').textContent = wizardStep+1;
+  for(let i=0;i<4;i++) document.getElementById('wstep-'+i).classList.toggle('done', i<=wizardStep);
+  const body = document.getElementById('wizard-body');
+  const d = wizardData;
+  if(wizardStep===0){
+    body.innerHTML = `
+      <div class="wizard-title">Расскажите о себе</div>
+      <div class="wizard-sub">Базовая информация для вашего профиля и расчётов нормы калорий.</div>
+      <div class="form-group"><label>Выберите аватар</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          ${AVATAR_OPTIONS.map(n=>`<img onclick="wizardData.avatar='https://i.pravatar.cc/160?img=${n}';renderWizardStep();" src="https://i.pravatar.cc/60?img=${n}" class="avatar" width="44" height="44" style="cursor:pointer;${d.avatar.includes('img='+n)?'border-color:var(--gold)':''}">`).join('')}
+        </div>
+      </div>
+      <div class="form-row form-row-2">
+        <div class="form-group"><label>Имя и фамилия</label><input type="text" id="w-name" value="${d.name}" placeholder="Анна Смирнова"></div>
+        <div class="form-group"><label>Возраст</label><input type="number" id="w-age" value="${d.age||''}"></div>
+      </div>
+      <div class="form-group"><label>Пол</label>
+        <div class="radio-pills" id="w-gender-pills">
+          ${['Женский','Мужской'].map(g=>`<div class="radio-pill ${d.gender===g?'sel':''}" onclick="wizSelect('gender','${g}','w-gender-pills')">${g}</div>`).join('')}
+        </div>
+      </div>
+      <div class="form-row form-row-3">
+        <div class="form-group"><label>Рост, см</label><input type="number" id="w-height" value="${d.height||''}"></div>
+        <div class="form-group"><label>Текущий вес, кг</label><input type="number" step="0.1" id="w-weight" value="${d.startWeight||''}"></div>
+        <div class="form-group"><label>Желаемый вес, кг</label><input type="number" step="0.1" id="w-goalweight" value="${d.goalWeight||''}"></div>
+      </div>
+      <div class="divider-gold"></div>
+      <div class="form-group"><label>Придумайте логин</label><input type="text" id="w-login" value="${d.login}"></div>
+      <div class="form-group"><label>Придумайте пароль</label><input type="password" id="w-password" value="${d.password}"></div>
+    `;
+  } else if(wizardStep===1){
+    body.innerHTML = `
+      <div class="wizard-title">Здоровье</div>
+      <div class="wizard-sub">Эта информация поможет тренеру избежать упражнений, которые вам не подходят.</div>
+      <div class="form-group"><label>Хронические заболевания, травмы, диагнозы (если есть)</label><textarea id="w-health" placeholder="Например: травма колена, гипертония... или «нет»">${d.health||''}</textarea></div>
+      <div class="form-group"><label>Принимаемые лекарства / БАДы</label><input type="text" id="w-meds" value="${d.meds||''}"></div>
+      <div class="form-group"><label>Аллергии (в том числе пищевые)</label><input type="text" id="w-allergies" value="${d.allergies||''}"></div>
+      <div class="form-group"><label>Есть ли противопоказания к физическим нагрузкам?</label>
+        <div class="radio-pills" id="w-contra-pills">
+          ${[['no','Нет'],['yes','Да']].map(([v,l])=>`<div class="radio-pill ${d.contraindications===v?'sel':''}" onclick="wizSelect('contraindications','${v}','w-contra-pills')">${l}</div>`).join('')}
+        </div>
+      </div>
+      <div class="form-group"><label>Если да — уточните</label><input type="text" id="w-contranote" value="${d.contraindicationsNote||''}"></div>
+    `;
+  } else if(wizardStep===2){
+    body.innerHTML = `
+      <div class="wizard-title">Привычки и образ жизни</div>
+      <div class="wizard-sub">Чем честнее ответы, тем точнее тренер подберёт нагрузку и рекомендации.</div>
+      <div class="form-group"><label>Курение</label>
+        <div class="radio-pills" id="w-smoke-pills">${['Нет','Иногда','Регулярно'].map(v=>`<div class="radio-pill ${d.smoking===v?'sel':''}" onclick="wizSelect('smoking','${v}','w-smoke-pills')">${v}</div>`).join('')}</div>
+      </div>
+      <div class="form-group"><label>Алкоголь</label>
+        <div class="radio-pills" id="w-alco-pills">${['Не употребляю','Иногда, по праздникам','Несколько раз в месяц','Регулярно'].map(v=>`<div class="radio-pill ${d.alcohol===v?'sel':''}" onclick="wizSelect('alcohol','${v}','w-alco-pills')">${v}</div>`).join('')}</div>
+      </div>
+      <div class="form-row form-row-2">
+        <div class="form-group"><label>Сон, часов в сутки</label><input type="number" id="w-sleep" value="${d.sleep||''}"></div>
+        <div class="form-group"><label>Уровень стресса (1–5)</label><input type="number" min="1" max="5" id="w-stress" value="${d.stress||''}"></div>
+      </div>
+      <div class="form-group"><label>Активность в течение дня</label>
+        <div class="radio-pills" id="w-act-pills">${['Сидячая работа','Умеренная активность','Много двигаюсь / физический труд'].map(v=>`<div class="radio-pill ${d.activity===v?'sel':''}" onclick="wizSelect('activity','${v}','w-act-pills')">${v}</div>`).join('')}</div>
+      </div>
+    `;
+  } else if(wizardStep===3){
+    body.innerHTML = `
+      <div class="wizard-title">Спорт и питание</div>
+      <div class="wizard-sub">Последний шаг — и анкета готова.</div>
+      <div class="form-group"><label>Опыт тренировок</label>
+        <div class="radio-pills" id="w-exp-pills">${['Новичок','Средний уровень','Продвинутый'].map(v=>`<div class="radio-pill ${d.experience===v?'sel':''}" onclick="wizSelect('experience','${v}','w-exp-pills')">${v}</div>`).join('')}</div>
+      </div>
+      <div class="form-row form-row-2">
+        <div class="form-group"><label>Сколько раз в неделю готовы тренироваться</label><input type="number" id="w-freq" value="${d.trainFreq||''}"></div>
+        <div class="form-group"><label>Приёмов пищи в день</label><input type="number" id="w-meals" value="${d.mealsPerDay||''}"></div>
+      </div>
+      <div class="form-group"><label>Не любимые виды активности / ограничения</label><input type="text" id="w-dislikes" value="${d.dislikes||''}"></div>
+      <div class="form-group"><label>Особенности питания (диета, вегетарианство, ограничения)</label><input type="text" id="w-diet" value="${d.diet||''}"></div>
+      <div class="form-group"><label>Главная цель</label>
+        <div class="radio-pills" id="w-goal-pills">${['Снижение веса','Набор массы','Тонус и форма','Здоровье и самочувствие','Выносливость'].map(v=>`<div class="radio-pill ${d.mainGoal===v?'sel':''}" onclick="wizSelect('mainGoal','${v}','w-goal-pills')">${v}</div>`).join('')}</div>
+      </div>
+    `;
+  }
+  const nav = document.createElement('div');
+  nav.className='wizard-nav';
+  nav.innerHTML = `
+    <button class="btn btn-ghost" onclick="${wizardStep===0?"showScreen('screen-invite')":'wizardBack()'}">${wizardStep===0?'Назад':'← Назад'}</button>
+    <button class="btn btn-gold" onclick="wizardNext()">${wizardStep===3?'Завершить регистрацию':'Далее →'}</button>
+  `;
+  body.appendChild(nav);
+}
+function wizSelect(field, value, containerId){
+  wizardData[field]=value;
+  document.querySelectorAll('#'+containerId+' .radio-pill').forEach(el=>el.classList.remove('sel'));
+  renderWizardStep();
+}
+function collectWizardStep(){
+  const d = wizardData;
+  if(wizardStep===0){
+    d.name=document.getElementById('w-name').value.trim();
+    d.age=parseInt(document.getElementById('w-age').value)||null;
+    d.height=parseInt(document.getElementById('w-height').value)||null;
+    d.startWeight=parseFloat(document.getElementById('w-weight').value)||null;
+    d.goalWeight=parseFloat(document.getElementById('w-goalweight').value)||null;
+    d.login=document.getElementById('w-login').value.trim();
+    d.password=document.getElementById('w-password').value;
+    if(!d.name||!d.login||!d.password||!d.height||!d.startWeight){ toast('Заполните имя, логин, пароль, рост и вес'); return false; }
+    if(DB.clients.find(c=>c.login===d.login)){ toast('Такой логин уже занят, выберите другой'); return false; }
+  } else if(wizardStep===1){
+    d.health=document.getElementById('w-health').value.trim();
+    d.meds=document.getElementById('w-meds').value.trim();
+    d.allergies=document.getElementById('w-allergies').value.trim();
+    d.contraindicationsNote=document.getElementById('w-contranote').value.trim();
+  } else if(wizardStep===2){
+    d.sleep=parseFloat(document.getElementById('w-sleep').value)||null;
+    d.stress=parseInt(document.getElementById('w-stress').value)||null;
+  } else if(wizardStep===3){
+    d.trainFreq=parseInt(document.getElementById('w-freq').value)||null;
+    d.mealsPerDay=parseInt(document.getElementById('w-meals').value)||null;
+    d.dislikes=document.getElementById('w-dislikes').value.trim();
+    d.diet=document.getElementById('w-diet').value.trim();
+  }
+  return true;
+}
+function wizardBack(){ if(!collectWizardStep()) return; wizardStep--; renderWizardStep(); }
+function wizardNext(){
+  if(!collectWizardStep()) return;
+  if(wizardStep<3){ wizardStep++; renderWizardStep(); return; }
+  finishRegistration();
+}
+function finishRegistration(){
+  const d = wizardData;
+  const newClient = {
+    id: uid('cl'), login:d.login, password:btoa(d.password), name:d.name, avatar:d.avatar,
+    joined: todayStr(), theme:{accent:'gold', photo:null, customPhoto:null},
+    anketa:{
+      age:d.age, gender:d.gender||'', height:d.height, startWeight:d.startWeight, goalWeight:d.goalWeight,
+      health:d.health||'', meds:d.meds||'', allergies:d.allergies||'',
+      contraindications:d.contraindications||'no', contraindicationsNote:d.contraindicationsNote||'',
+      smoking:d.smoking||'', alcohol:d.alcohol||'', sleep:d.sleep, stress:d.stress, activity:d.activity||'',
+      experience:d.experience||'', trainFreq:d.trainFreq, dislikes:d.dislikes||'', mealsPerDay:d.mealsPerDay,
+      diet:d.diet||'', mainGoal:d.mainGoal||''
+    },
+    weightLog:[{date:todayStr(), weight:d.startWeight}],
+    mealLog:[], workoutLog:[],
+    nutritionGoal:{calories:1800, protein:110, carbs:160, fat:55},
+    trainerNotes:'', coachAdvice:'',
+    workoutPlan: emptyWorkoutPlan(), nutritionPlan: emptyNutritionPlan(),
+    package:{type:'individual', totalPrice:0, startDate:todayStr(), sessionsTotal:null},
+    payments:[], messages:[], lastSeen:{client:null, trainer:null}
+  };
+  DB.clients.push(newClient);
+  const inv = DB.inviteCodes.find(i=>i.code===pendingInviteCode);
+  if(inv){ inv.used=true; inv.usedBy=newClient.id; }
+  saveDB();
+  SESSION={role:'client', clientId:newClient.id}; saveSession();
+  enterApp();
+  toast('Анкета сохранена. Добро пожаловать в VI FIT CLUB!');
+}
+
+/* APP ENTRY / NAV */
+function currentClient(){
+  if(!SESSION || SESSION.role!=='client') return null;
+  return DB.clients.find(c=>c.id===SESSION.clientId);
+}
+const CLIENT_NAV = [
+  {id:'overview', icon:'🏠', label:'Главная'},
+  {id:'nutrition', icon:'🍽', label:'Питание'},
+  {id:'nutrition-plan', icon:'🍱', label:'План питания'},
+  {id:'workouts', icon:'💪', label:'Тренировки'},
+  {id:'workout-plan', icon:'📝', label:'Мой план'},
+  {id:'schedule', icon:'🗓', label:'Запись'},
+  {id:'progress', icon:'📈', label:'Прогресс'},
+  {id:'messages-client', icon:'💬', label:'Сообщения'},
+  {id:'payments-client', icon:'💳', label:'Оплата'},
+  {id:'anketa-view', icon:'📋', label:'Анкета'},
+  {id:'theme', icon:'🎨', label:'Оформление'}
+];
+const TRAINER_NAV = [
+  {id:'clients', icon:'🏆', label:'Клиенты'},
+  {id:'calendar', icon:'🗓', label:'Календарь'},
+  {id:'payments-trainer', icon:'💳', label:'Оплата'},
+  {id:'messages-trainer', icon:'💬', label:'Сообщения'},
+  {id:'invites', icon:'✉️', label:'Приглашения'},
+  {id:'theme-trainer', icon:'🎨', label:'Оформление'},
+  {id:'trainer-profile', icon:'👤', label:'Профиль'}
+];
+function enterApp(){
+  document.getElementById('screen-login').classList.add('hidden');
+  document.getElementById('screen-setup').classList.add('hidden');
+  document.getElementById('screen-invite').classList.add('hidden');
+  document.getElementById('screen-anketa').classList.add('hidden');
+  document.getElementById('app').classList.remove('hidden');
+  const nav = document.getElementById('nav-container');
+  if(SESSION.role==='trainer'){
+    applyTheme(DB.trainer.theme || {accent:'gold', photo:null});
+    document.getElementById('sb-name').textContent = DB.trainer.name;
+    document.getElementById('sb-role').textContent = 'Тренер';
+    document.getElementById('sb-avatar').src = DB.trainer.avatar || 'https://i.pravatar.cc/80?img=68';
+    document.getElementById('mtb-name').textContent = DB.trainer.name;
+    document.getElementById('mtb-role').textContent = 'Тренер';
+    document.getElementById('mtb-avatar').src = DB.trainer.avatar || 'https://i.pravatar.cc/80?img=68';
+    nav.innerHTML = '<div class="nav-section">Кабинет тренера</div>' + TRAINER_NAV.map(n=>navHtml(n)).join('');
+    showPage('clients');
+  } else {
+    const c = currentClient();
+    if(!c){ doLogout(); return; }
+    applyTheme(c.theme);
+    document.getElementById('sb-name').textContent = c.name;
+    document.getElementById('sb-role').textContent = 'Клиент';
+    document.getElementById('sb-avatar').src = c.avatar;
+    document.getElementById('mtb-name').textContent = c.name;
+    document.getElementById('mtb-role').textContent = 'Клиент';
+    document.getElementById('mtb-avatar').src = c.avatar;
+    nav.innerHTML = '<div class="nav-section">Личный кабинет</div>' + CLIENT_NAV.map(n=>navHtml(n)).join('');
+    showPage('overview');
+  }
+}
+function navHtml(n){ return `<div class="nav-item" id="nav-${n.id}" onclick="showPage('${n.id}')"><span class="nav-icon">${n.icon}</span>${n.label}</div>`; }
+function showPage(id, clientIdForDetail){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  const navEl = document.getElementById('nav-'+id);
+  if(navEl) navEl.classList.add('active');
+  else if(id==='client-detail'){ const ce=document.getElementById('nav-clients'); if(ce) ce.classList.add('active'); }
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(id==='overview') renderOverview();
+  if(id==='nutrition') renderNutrition();
+  if(id==='nutrition-plan') renderClientNutritionPlan();
+  if(id==='workouts') renderWorkouts();
+  if(id==='workout-plan') renderClientPlan();
+  if(id==='schedule') renderSchedule();
+  if(id==='progress') renderProgress();
+  if(id==='messages-client'){ chatPendingFiles.client=[]; renderChatThread(currentClient().id,'client','cm'); }
+  if(id==='payments-client') renderPaymentsClient();
+  if(id==='anketa-view') renderAnketaView();
+  if(id==='theme') renderThemePage();
+  if(id==='theme-trainer') renderTrainerThemePage();
+  if(id==='clients') renderClients();
+  if(id==='calendar') renderTrainerCalendar();
+  if(id==='payments-trainer') renderPaymentsTrainer();
+  if(id==='messages-trainer'){ document.getElementById('tm-thread-view').classList.add('hidden'); document.getElementById('tm-inbox-view').classList.remove('hidden'); renderTrainerInbox(); }
+  if(id==='invites') renderInvites();
+  if(id==='trainer-profile') renderTrainerProfile();
+  if(id==='client-detail') renderClientDetail(clientIdForDetail);
+}
+function openModal(html){ document.getElementById('modal-root').innerHTML = `<div class="modal-overlay" onclick="if(event.target===this)closeModal()"><div class="modal-box">${html}</div></div>`; }
+function closeModal(){ document.getElementById('modal-root').innerHTML=''; }
+function pillSelect(el){ el.parentElement.querySelectorAll('.radio-pill').forEach(p=>p.classList.remove('sel')); el.classList.add('sel'); }
+function getSelectedPill(containerId){ const sel = document.querySelector('#'+containerId+' .radio-pill.sel'); return sel? sel.dataset.v : null; }
+
+/* CLIENT: OVERVIEW */
+function lastWeight(c){ if(!c.weightLog.length) return c.anketa.startWeight||0; return c.weightLog[c.weightLog.length-1].weight; }
+function renderOverview(){
+  const c = currentClient(); if(!c) return;
+  document.getElementById('ov-name').textContent = c.name.split(' ')[0];
+  const now = new Date();
+  document.getElementById('ov-date').textContent = now.toLocaleDateString('ru-RU',{weekday:'long', day:'numeric', month:'long'});
+  const a = c.anketa;
+  document.getElementById('ov-goal-text').textContent = (a.mainGoal||'Ваша цель') + ': ' + (a.startWeight||'—') + ' кг → ' + (a.goalWeight||'—') + ' кг';
+  document.getElementById('ov-advice-text').textContent = c.coachAdvice && c.coachAdvice.trim() ? c.coachAdvice : 'Тренер ещё не оставил рекомендаций.';
+
+  const w = lastWeight(c);
+  const delta = a.goalWeight!=null ? Math.round((w-a.goalWeight)*10)/10 : null;
+  const todayMeals = c.mealLog.filter(m=>m.date===todayStr());
+  const calToday = todayMeals.reduce((s,m)=>s+m.calories,0);
+  const weekWorkouts = c.workoutLog.filter(wo=>daysSince(wo.date)<7).length;
+
+  document.getElementById('ov-cards').innerHTML = `
+    <div class="card"><div class="card-title">Текущий вес</div><div class="card-value">${w}<span class="unit">кг</span></div>${delta!=null?`<span class="badge ${delta<=0?'badge-green':'badge-gold'}">${delta<=0?'Цель достигнута':'до цели '+delta+' кг'}</span>`:''}</div>
+    <div class="card"><div class="card-title">Калории сегодня</div><div class="card-value">${calToday}<span class="unit">/ ${c.nutritionGoal.calories} ккал</span></div></div>
+    <div class="card"><div class="card-title">Тренировок за неделю</div><div class="card-value">${weekWorkouts}</div></div>
+    <div class="card"><div class="card-title">В клубе с</div><div class="card-value" style="font-size:22px">${fmtDate(c.joined)}</div></div>
+  `;
+  const ctx = document.getElementById('ov-weight-chart').getContext('2d');
+  if(ovChart) ovChart.destroy();
+  ovChart = weightChart(ctx, c);
+}
+function weightChart(ctx, c){
+  if(!chartLibReady()){ drawChartUnavailable(ctx); return null; }
+  const labels = c.weightLog.map(l=>fmtDate(l.date));
+  const data = c.weightLog.map(l=>l.weight);
+  const accent = getComputedStyle(document.documentElement).getPropertyValue('--gold').trim()||'#D4AF37';
+  try{
+  return new Chart(ctx, {
+    type:'line',
+    data:{ labels, datasets:[
+      { label:'Вес, кг', data, borderColor:accent, backgroundColor:'rgba(212,175,55,0.10)', fill:true, tension:0.3, pointRadius:3 },
+      ...(c.anketa.goalWeight ? [{ label:'Цель', data:labels.map(()=>c.anketa.goalWeight), borderColor:'#6E6657', borderDash:[5,4], pointRadius:0, borderWidth:1.5 }] : [])
+    ]},
+    options: commonChartOptions()
+  });
+  }catch(e){ console.error('weightChart error:', e); drawChartUnavailable(ctx); return null; }
+}
+function openWeightModal(){
+  openModal(`
+    <div class="modal-title">Записать вес</div>
+    <div class="form-row form-row-2">
+      <div class="form-group"><label>Дата</label><input type="date" id="wm-date" value="${todayStr()}"></div>
+      <div class="form-group"><label>Вес, кг</label><input type="number" step="0.1" id="wm-weight"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Отмена</button>
+      <button class="btn btn-gold" onclick="saveWeightEntry()">Сохранить</button>
+    </div>
+  `);
+}
+function saveWeightEntry(){
+  const c = currentClient();
+  const date = document.getElementById('wm-date').value;
+  const weight = parseFloat(document.getElementById('wm-weight').value);
+  if(!date||!weight){ toast('Заполните дату и вес'); return; }
+  c.weightLog = c.weightLog.filter(l=>l.date!==date);
+  c.weightLog.push({date, weight});
+  c.weightLog.sort((a,b)=>a.date.localeCompare(b.date));
+  saveDB(); closeModal(); toast('Вес сохранён');
+  showPage(document.querySelector('.page.active').id.replace('page-',''));
+}
+
+/* CLIENT: NUTRITION */
+function ring(pct, label, value, color){
+  pct = Math.max(0, Math.min(100, pct));
+  return `<div class="ring-card"><div class="ring" style="background:conic-gradient(${color} ${pct*3.6}deg, #1F1B16 0deg)"><div class="ring-inner"><b>${value}</b><span>${label.unit}</span></div></div><div class="ring-name">${label.name}</div></div>`;
+}
+function renderNutrition(){
+  const c = currentClient(); if(!c) return;
+  const meals = c.mealLog.filter(m=>m.date===todayStr());
+  const sum = meals.reduce((s,m)=>({cal:s.cal+m.calories, p:s.p+(m.protein||0), carb:s.carb+(m.carbs||0), fat:s.fat+(m.fat||0)}), {cal:0,p:0,carb:0,fat:0});
+  const g = c.nutritionGoal;
+  document.getElementById('macro-rings').innerHTML =
+    ring(sum.cal/g.calories*100, {name:'Калории', unit:'ккал'}, sum.cal, 'var(--gold)') +
+    ring(sum.p/g.protein*100, {name:'Белки', unit:'г'}, sum.p, '#7FB88A') +
+    ring(sum.carb/g.carbs*100, {name:'Углеводы', unit:'г'}, sum.carb, '#E0B84B');
+  document.getElementById('meals-today-list').innerHTML = meals.length ? meals.map((m)=>{
+    const idx = c.mealLog.indexOf(m);
+    return `<div class="list-row"><div><div class="lr-main">${escapeHtml(m.name)}</div><div class="lr-sub">Б ${m.protein||0}г · У ${m.carbs||0}г · Ж ${m.fat||0}г</div></div>
+      <div style="display:flex;align-items:center;gap:10px;"><span class="badge badge-gold">${m.calories} ккал</span><button class="btn-icon" onclick="deleteMeal(${idx})">✕</button></div></div>`;
+  }).join('') : '<div class="empty-state">Пока нет записей за сегодня — добавьте первый приём пищи.</div>';
+  document.getElementById('goal-cal').value = g.calories;
+  document.getElementById('goal-protein').value = g.protein;
+  document.getElementById('goal-carbs').value = g.carbs;
+  document.getElementById('goal-fat').value = g.fat;
+  renderNutritionTrendChart(c);
+}
+function deleteMeal(index){ const c = currentClient(); c.mealLog.splice(index,1); saveDB(); renderNutrition(); toast('Удалено'); }
+function updateNutritionGoal(){
+  const c = currentClient();
+  c.nutritionGoal = { calories: parseInt(document.getElementById('goal-cal').value)||0, protein: parseInt(document.getElementById('goal-protein').value)||0, carbs: parseInt(document.getElementById('goal-carbs').value)||0, fat: parseInt(document.getElementById('goal-fat').value)||0 };
+  saveDB(); renderNutrition(); toast('Цель обновлена');
+}
+function openMealModal(){
+  openModal(`
+    <div class="modal-title">Добавить приём пищи</div>
+    <div class="form-group"><label>Название</label><input type="text" id="mm-name" placeholder="Например, овсянка с ягодами"></div>
+    <div class="form-row form-row-2">
+      <div class="form-group"><label>Дата</label><input type="date" id="mm-date" value="${todayStr()}"></div>
+      <div class="form-group"><label>Калории, ккал</label><input type="number" id="mm-cal"></div>
+    </div>
+    <div class="form-row form-row-3">
+      <div class="form-group"><label>Белки, г</label><input type="number" id="mm-protein"></div>
+      <div class="form-group"><label>Углеводы, г</label><input type="number" id="mm-carbs"></div>
+      <div class="form-group"><label>Жиры, г</label><input type="number" id="mm-fat"></div>
+    </div>
+    <div class="hint">БЖУ можно оставить пустыми, если не считаете — достаточно калорий.</div>
+    <div class="modal-actions"><button class="btn btn-ghost" onclick="closeModal()">Отмена</button><button class="btn btn-gold" onclick="saveMeal()">Сохранить</button></div>
+  `);
+}
+function saveMeal(){
+  const c = currentClient();
+  const name = document.getElementById('mm-name').value.trim();
+  const cal = parseInt(document.getElementById('mm-cal').value);
+  if(!name||!cal){ toast('Укажите название и калории'); return; }
+  c.mealLog.push({ date: document.getElementById('mm-date').value || todayStr(), name, calories: cal,
+    protein: parseInt(document.getElementById('mm-protein').value)||0, carbs: parseInt(document.getElementById('mm-carbs').value)||0, fat: parseInt(document.getElementById('mm-fat').value)||0 });
+  saveDB(); closeModal(); renderNutrition(); toast('Приём пищи добавлен');
+}
+function renderNutritionTrendChart(c){
+  const days=[]; for(let i=13;i>=0;i--){ const d=new Date(); d.setDate(d.getDate()-i); days.push(d.toISOString().slice(0,10)); }
+  const data = days.map(d=> c.mealLog.filter(m=>m.date===d).reduce((s,m)=>s+m.calories,0));
+  const ctx=document.getElementById('nutrition-trend-chart').getContext('2d');
+  if(!chartLibReady()){ drawChartUnavailable(ctx); return; }
+  if(nutritionTrendChart) nutritionTrendChart.destroy();
+  try{
+  nutritionTrendChart = new Chart(ctx,{type:'line',data:{labels:days.map(d=>fmtDate(d).slice(0,5)), datasets:[
+    {label:'Калории',data,borderColor:'#D4AF37',backgroundColor:'rgba(212,175,55,.10)',fill:true,tension:.3,pointRadius:2},
+    {label:'Цель',data:days.map(()=>c.nutritionGoal.calories),borderColor:'#6E6657',borderDash:[5,4],pointRadius:0,borderWidth:1.5}
+  ]}, options: commonChartOptions()});
+  }catch(e){ console.error('nutritionTrendChart error:', e); drawChartUnavailable(ctx); }
+}
+
+/* CLIENT: NUTRITION PLAN (read-only view) */
+function renderClientNutritionPlan(){
+  const c = currentClient(); if(!c) return;
+  const todayKey = todayWeekdayKey();
+  const day = window._clientNutriDay || todayKey;
+  const tabs = WEEKDAYS.map(([k,l])=>`<div class="radio-pill ${day===k?'sel':''}" onclick="setClientNutriDay('${k}')">${l}${k===todayKey?' •':''}</div>`).join('');
+  const items = c.nutritionPlan[day]||[];
+  const list = items.length ? items.map(m=>`
+    <div class="list-row"><div><div class="lr-main">${escapeHtml(m.label)} ${m.cheat?'<span class="badge badge-amber">Читмил 🍩</span>':''}</div><div class="lr-sub">${escapeHtml(m.desc)}</div></div>
+    ${m.calories?`<span class="badge badge-gold">${m.calories} ккал</span>`:''}</div>
+  `).join('') : '<div class="empty-state">План на этот день пока не составлен.</div>';
+  document.getElementById('client-nutrition-plan-view').innerHTML = `<div class="radio-pills" style="margin-bottom:14px;">${tabs}</div>${list}`;
+}
+function setClientNutriDay(day){ window._clientNutriDay = day; renderClientNutritionPlan(); }
+
+/* CLIENT: WORKOUTS (journal) */
+function renderWorkouts(){
+  const c = currentClient(); if(!c) return;
+  const weekCount = c.workoutLog.filter(w=>daysSince(w.date)<7).length;
+  const totalMin = c.workoutLog.filter(w=>daysSince(w.date)<7).reduce((s,w)=>s+(w.duration||0),0);
+  const last = c.workoutLog[c.workoutLog.length-1];
+  document.getElementById('wo-cards').innerHTML = `
+    <div class="card"><div class="card-title">Тренировок за неделю</div><div class="card-value">${weekCount}</div></div>
+    <div class="card"><div class="card-title">Минут за неделю</div><div class="card-value">${totalMin}</div></div>
+    <div class="card"><div class="card-title">Последняя тренировка</div><div class="card-value" style="font-size:20px">${last?fmtDate(last.date):'—'}</div></div>
+  `;
+  const sorted = [...c.workoutLog].sort((a,b)=>b.date.localeCompare(a.date));
+  document.getElementById('workouts-list').innerHTML = sorted.length ? sorted.map((w)=>{
+    const idx = c.workoutLog.indexOf(w);
+    return `<div class="list-row" style="align-items:flex-start;"><div><div class="lr-main">${escapeHtml(w.name)} <span class="badge badge-gold" style="margin-left:6px;">${w.duration||0} мин</span></div>
+      <div class="lr-sub" style="white-space:pre-line;margin-top:4px;">${escapeHtml(w.exercises||'')}</div><div class="lr-sub">${fmtDate(w.date)}</div></div>
+      <button class="btn-icon" onclick="deleteWorkout(${idx})">✕</button></div>`;
+  }).join('') : '<div class="empty-state">Пока нет тренировок — запишите первую!</div>';
+  renderWorkoutsWeeklyChart(c);
+}
+function deleteWorkout(idx){ const c = currentClient(); c.workoutLog.splice(idx,1); saveDB(); renderWorkouts(); toast('Удалено'); }
+function openWorkoutModal(){
+  openModal(`
+    <div class="modal-title">Записать тренировку</div>
+    <div class="form-row form-row-2">
+      <div class="form-group"><label>Название</label><input type="text" id="wo-name" placeholder="Например, Верх тела"></div>
+      <div class="form-group"><label>Дата</label><input type="date" id="wo-date" value="${todayStr()}"></div>
+    </div>
+    <div class="form-group"><label>Продолжительность, мин</label><input type="number" id="wo-duration" value="45"></div>
+    <div class="form-group"><label>Упражнения (каждое с новой строки, например: Жим лёжа 4x10 40кг)</label><textarea class="exrow-textarea" id="wo-exercises" style="min-height:110px"></textarea></div>
+    <div class="modal-actions"><button class="btn btn-ghost" onclick="closeModal()">Отмена</button><button class="btn btn-gold" onclick="saveWorkout()">Сохранить</button></div>
+  `);
+}
+function saveWorkout(){
+  const c = currentClient();
+  const name = document.getElementById('wo-name').value.trim();
+  if(!name){ toast('Укажите название тренировки'); return; }
+  c.workoutLog.push({ date: document.getElementById('wo-date').value || todayStr(), name, duration: parseInt(document.getElementById('wo-duration').value)||0, exercises: document.getElementById('wo-exercises').value.trim() });
+  saveDB(); closeModal(); renderWorkouts(); toast('Тренировка сохранена');
+}
+function renderWorkoutsWeeklyChart(c){
+  const labels=[]; const counts=[];
+  for(let i=7;i>=0;i--){
+    const end=new Date(); end.setDate(end.getDate()-i*7);
+    const start=new Date(end); start.setDate(start.getDate()-6);
+    const cnt = c.workoutLog.filter(w=>{const d=new Date(w.date+'T00:00:00'); return d>=start && d<=end;}).length;
+    labels.push(i===0?'Тек. неделя':'-'+i+' нед'); counts.push(cnt);
+  }
+  const ctx=document.getElementById('workouts-weekly-chart').getContext('2d');
+  if(!chartLibReady()){ drawChartUnavailable(ctx); return; }
+  if(workoutsWeeklyChart) workoutsWeeklyChart.destroy();
+  try{
+  workoutsWeeklyChart=new Chart(ctx,{type:'bar',data:{labels,datasets:[{label:'Тренировок',data:counts,backgroundColor:'#D4AF37',borderRadius:4}]},options: commonChartOptions()});
+  }catch(e){ console.error('workoutsWeeklyChart error:', e); drawChartUnavailable(ctx); }
+}
+
+/* CLIENT: WORKOUT PLAN (read-only view) */
+function renderClientPlan(){
+  const c = currentClient(); if(!c) return;
+  const todayKey = todayWeekdayKey();
+  const day = window._clientPlanDay || todayKey;
+  const tabs = WEEKDAYS.map(([k,l])=>`<div class="radio-pill ${day===k?'sel':''}" onclick="setClientPlanDay('${k}')">${l}${k===todayKey?' •':''}</div>`).join('');
+  const dayObj = c.workoutPlan[day];
+  const exHtml = dayObj.rest? '<div class="empty-state">Сегодня день отдыха 💤</div>' : (dayObj.exercises.length? dayObj.exercises.map(ex=>`
+    <div class="list-row"><div><div class="lr-main">${escapeHtml(ex.name)}</div><div class="lr-sub">${ex.sets} подхода × ${ex.reps} повторений${ex.weight?(' · '+ex.weight+' кг'):''}${ex.rest?(' · отдых '+ex.rest+' сек'):''}</div></div></div>
+  `).join('') : '<div class="empty-state">План на этот день пока не составлен.</div>');
+  document.getElementById('client-plan-view').innerHTML = `<div class="radio-pills" style="margin-bottom:14px;">${tabs}</div>${exHtml}`;
+}
+function setClientPlanDay(day){ window._clientPlanDay=day; renderClientPlan(); }
+
+/* CLIENT: SCHEDULE / BOOKING */
+let clientCalDate = new Date();
+function sessionDotColor(s){ if(s.status==='done') return 'var(--green)'; if(s.status==='cancelled') return 'var(--text-muted)'; return 'var(--gold)'; }
+function renderMonthCalendar(containerId, year, month, sessionsByDate, opts){
+  const first = new Date(year, month, 1);
+  const startDow = (first.getDay()+6)%7;
+  const daysInMonth = new Date(year, month+1, 0).getDate();
+  const dows = ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+  let html = `<div class="cal-head"><button class="btn-icon" onclick="${opts.prevFn}">‹</button><div class="cal-title">${first.toLocaleDateString('ru-RU',{month:'long',year:'numeric'})}</div><button class="btn-icon" onclick="${opts.nextFn}">›</button></div>`;
+  html += `<div class="cal-grid">` + dows.map(d=>`<div class="cal-dow">${d}</div>`).join('');
+  for(let i=0;i<startDow;i++) html+='<div class="cal-day empty"></div>';
+  const todayS = todayStr();
+  for(let d=1; d<=daysInMonth; d++){
+    const dateStr = ymd(year, month, d);
+    const sess = sessionsByDate[dateStr]||[];
+    const dotsHtml = sess.slice(0,4).map(s=>`<span class="cal-dot" style="background:${sessionDotColor(s)}"></span>`).join('');
+    html += `<div class="cal-day ${dateStr===todayS?'today':''}" onclick="${opts.onDayClick}('${dateStr}')"><div>${d}</div><div class="cal-dots">${dotsHtml}</div></div>`;
+  }
+  html += '</div>';
+  document.getElementById(containerId).innerHTML = html;
+}
+function renderSchedule(){
+  const c = currentClient(); if(!c) return;
+  const y=clientCalDate.getFullYear(), m=clientCalDate.getMonth();
+  const mySessions = DB.sessions.filter(s=>s.clientId===c.id);
+  const byDate={}; mySessions.forEach(s=>{(byDate[s.date]=byDate[s.date]||[]).push(s);});
+  renderMonthCalendar('client-cal', y, m, byDate, {prevFn:'clientCalPrev()', nextFn:'clientCalNext()', onDayClick:'clientCalDayClick'});
+  const upcoming = mySessions.filter(s=>s.date>=todayStr() && s.status==='planned').sort((a,b)=>a.date.localeCompare(b.date));
+  document.getElementById('schedule-upcoming').innerHTML = upcoming.length? upcoming.map(s=>`
+    <div class="list-row"><div><div class="lr-main">${fmtDate(s.date)} · ${s.time||''}</div><div class="lr-sub">${SESSION_TYPES[s.type]}</div></div>
+    <button class="btn-sm btn-danger" onclick="cancelSession('${s.id}')">Отменить</button></div>
+  `).join('') : '<div class="empty-state">Нет предстоящих записей.</div>';
+}
+function clientCalPrev(){ clientCalDate.setMonth(clientCalDate.getMonth()-1); renderSchedule(); }
+function clientCalNext(){ clientCalDate.setMonth(clientCalDate.getMonth()+1); renderSchedule(); }
+function clientCalDayClick(dateStr){ openBookModal(dateStr); }
+function openBookModal(prefDate){
+  openModal(`
+    <div class="modal-title">Записаться на тренировку</div>
+    <div class="form-row form-row-2">
+      <div class="form-group"><label>Дата</label><input type="date" id="bk-date" value="${prefDate||todayStr()}"></div>
+      <div class="form-group"><label>Время</label><input type="time" id="bk-time" value="10:00"></div>
+    </div>
+    <div class="form-group"><label>Тип тренировки</label>
+      <div class="radio-pills" id="bk-type-pills">${Object.entries(SESSION_TYPES).map(([k,l],i)=>`<div class="radio-pill ${i===0?'sel':''}" data-v="${k}" onclick="pillSelect(this)">${l}</div>`).join('')}</div>
+    </div>
+    <div class="modal-actions"><button class="btn btn-ghost" onclick="closeModal()">Отмена</button><button class="btn btn-gold" onclick="saveBooking()">Записаться</button></div>
+  `);
+}
+function saveBooking(){
+  const c = currentClient();
+  const date = document.getElementById('bk-date').value;
+  const time = document.getElementById('bk-time').value;
+  const type = getSelectedPill('bk-type-pills') || 'individual';
+  if(!date){ toast('Выберите дату'); return; }
+  DB.sessions.push({id:uid('ses'), clientId:c.id, date, time, type, status:'planned', note:''});
+  saveDB(); closeModal(); renderSchedule(); toast('Вы записаны на тренировку');
+}
+function cancelSession(id){ const s = DB.sessions.find(x=>x.id===id); if(s){ s.status='cancelled'; saveDB(); renderSchedule(); toast('Запись отменена'); } }
+
+/* CLIENT: PROGRESS */
+function renderProgress(){
+  const c = currentClient(); if(!c) return;
+  const a = c.anketa;
+  const start = a.startWeight, goal = a.goalWeight, cur = lastWeight(c);
+  let pct = 0;
+  if(start!=null && goal!=null && start!==goal){ pct = Math.round(((start-cur)/(start-goal))*100); }
+  pct = Math.max(0, Math.min(100, pct));
+  document.getElementById('pr-start').textContent = 'Старт: '+(start??'—')+' кг';
+  document.getElementById('pr-goal').textContent = 'Цель: '+(goal??'—')+' кг';
+  document.getElementById('pr-pct').textContent = pct+'%';
+  document.getElementById('pr-bar').style.width = pct+'%';
+  const ctx = document.getElementById('pr-weight-chart').getContext('2d');
+  if(prChart) prChart.destroy();
+  prChart = weightChart(ctx, c);
+  const sorted = [...c.weightLog].sort((x,y)=>y.date.localeCompare(x.date));
+  document.getElementById('weight-log-list').innerHTML = sorted.length ? sorted.map(l=>{
+    const idx = c.weightLog.indexOf(l);
+    return `<div class="list-row"><div class="lr-main">${l.weight} кг</div><div style="display:flex;align-items:center;gap:10px;"><span class="lr-sub">${fmtDate(l.date)}</span><button class="btn-icon" onclick="deleteWeightEntry(${idx})">✕</button></div></div>`;
+  }).join('') : '<div class="empty-state">Нет записей веса.</div>';
+  renderWeightDeltaChart(c);
+}
+function deleteWeightEntry(idx){ const c = currentClient(); c.weightLog.splice(idx,1); saveDB(); renderProgress(); toast('Удалено'); }
+function renderWeightDeltaChart(c){
+  const logs=[...c.weightLog].sort((a,b)=>a.date.localeCompare(b.date));
+  const labels=[]; const deltas=[];
+  for(let i=1;i<logs.length;i++){ labels.push(fmtDate(logs[i].date).slice(0,5)); deltas.push(Math.round((logs[i].weight-logs[i-1].weight)*10)/10); }
+  const ctx=document.getElementById('weight-delta-chart').getContext('2d');
+  if(!chartLibReady()){ drawChartUnavailable(ctx); return; }
+  if(weightDeltaChart) weightDeltaChart.destroy();
+  try{
+  weightDeltaChart=new Chart(ctx,{type:'bar',data:{labels,datasets:[{label:'Δ кг',data:deltas,backgroundColor:deltas.map(d=>d<=0?'#7FB88A':'#D9716B'),borderRadius:4}]},options: commonChartOptions()});
+  }catch(e){ console.error('weightDeltaChart error:', e); drawChartUnavailable(ctx); }
+}
+
+/* CLIENT: ANKETA VIEW + EDIT */
+const ANKETA_FIELDS = [
+  ['age','Возраст'], ['gender','Пол'], ['height','Рост, см'], ['startWeight','Стартовый вес, кг'], ['goalWeight','Целевой вес, кг'],
+  ['mainGoal','Главная цель'], ['experience','Опыт тренировок'], ['trainFreq','Тренировок в неделю'], ['dislikes','Не любит'],
+  ['mealsPerDay','Приёмов пищи в день'], ['diet','Особенности питания'],
+  ['health','Здоровье / травмы'], ['meds','Лекарства'], ['allergies','Аллергии'],
+  ['smoking','Курение'], ['alcohol','Алкоголь'], ['sleep','Сон, ч'], ['stress','Стресс (1-5)'], ['activity','Активность днём']
+];
+function renderAnketaGrid(a){
+  return ANKETA_FIELDS.map(([k,label])=>`<div class="anketa-item"><div class="ai-label">${label}</div><div class="ai-val">${(a[k]!==undefined && a[k]!==null && a[k]!=='') ? a[k] : '—'}</div></div>`).join('');
+}
+function renderAnketaView(){ const c = currentClient(); if(!c) return; document.getElementById('anketa-view-grid').innerHTML = renderAnketaGrid(c.anketa); }
+function openEditAnketaModal(){
+  const c = currentClient(); const a = c.anketa;
+  openModal(`
+    <div class="modal-title">Редактировать анкету</div>
+    <div class="form-group"><label>Имя и фамилия</label><input type="text" id="ea-name" value="${escapeHtml(c.name)}"></div>
+    <div class="form-row form-row-2">
+      <div class="form-group"><label>Возраст</label><input type="number" id="ea-age" value="${a.age??''}"></div>
+      <div class="form-group"><label>Рост, см</label><input type="number" id="ea-height" value="${a.height??''}"></div>
+    </div>
+    <div class="form-group"><label>Пол</label>
+      <div class="radio-pills" id="ea-gender-pills">${['Женский','Мужской'].map(g=>`<div class="radio-pill ${a.gender===g?'sel':''}" data-v="${g}" onclick="pillSelect(this)">${g}</div>`).join('')}</div>
+    </div>
+    <div class="form-row form-row-2">
+      <div class="form-group"><label>Стартовый вес, кг</label><input type="number" step="0.1" id="ea-startweight" value="${a.startWeight??''}"></div>
+      <div class="form-group"><label>Целевой вес, кг</label><input type="number" step="0.1" id="ea-goalweight" value="${a.goalWeight??''}"></div>
+    </div>
+    <div class="form-group"><label>Главная цель</label>
+      <div class="radio-pills" id="ea-goal-pills">${['Снижение веса','Набор массы','Тонус и форма','Здоровье и самочувствие','Выносливость'].map(v=>`<div class="radio-pill ${a.mainGoal===v?'sel':''}" data-v="${v}" onclick="pillSelect(this)">${v}</div>`).join('')}</div>
+    </div>
+    <div class="form-group"><label>Опыт тренировок</label>
+      <div class="radio-pills" id="ea-exp-pills">${['Новичок','Средний уровень','Продвинутый'].map(v=>`<div class="radio-pill ${a.experience===v?'sel':''}" data-v="${v}" onclick="pillSelect(this)">${v}</div>`).join('')}</div>
+    </div>
+    <div class="form-row form-row-2">
+      <div class="form-group"><label>Тренировок в неделю</label><input type="number" id="ea-trainfreq" value="${a.trainFreq??''}"></div>
+      <div class="form-group"><label>Приёмов пищи в день</label><input type="number" id="ea-mealsperday" value="${a.mealsPerDay??''}"></div>
+    </div>
+    <div class="form-group"><label>Не любит / ограничения по активности</label><input type="text" id="ea-dislikes" value="${escapeHtml(a.dislikes||'')}"></div>
+    <div class="divider-gold"></div>
+    <div class="form-group"><label>Здоровье / травмы / диагнозы</label><textarea id="ea-health">${escapeHtml(a.health||'')}</textarea></div>
+    <div class="form-group"><label>Лекарства / БАДы</label><input type="text" id="ea-meds" value="${escapeHtml(a.meds||'')}"></div>
+    <div class="form-group"><label>Аллергии</label><input type="text" id="ea-allergies" value="${escapeHtml(a.allergies||'')}"></div>
+    <div class="form-group"><label>Особенности питания / диета</label><input type="text" id="ea-diet" value="${escapeHtml(a.diet||'')}"></div>
+    <div class="divider-gold"></div>
+    <div class="form-group"><label>Курение</label>
+      <div class="radio-pills" id="ea-smoke-pills">${['Нет','Иногда','Регулярно'].map(v=>`<div class="radio-pill ${a.smoking===v?'sel':''}" data-v="${v}" onclick="pillSelect(this)">${v}</div>`).join('')}</div>
+    </div>
+    <div class="form-group"><label>Алкоголь</label>
+      <div class="radio-pills" id="ea-alco-pills">${['Не употребляю','Иногда, по праздникам','Несколько раз в месяц','Регулярно'].map(v=>`<div class="radio-pill ${a.alcohol===v?'sel':''}" data-v="${v}" onclick="pillSelect(this)">${v}</div>`).join('')}</div>
+    </div>
+    <div class="form-row form-row-2">
+      <div class="form-group"><label>Сон, часов</label><input type="number" id="ea-sleep" value="${a.sleep??''}"></div>
+      <div class="form-group"><label>Стресс (1–5)</label><input type="number" min="1" max="5" id="ea-stress" value="${a.stress??''}"></div>
+    </div>
+    <div class="form-group"><label>Активность днём</label>
+      <div class="radio-pills" id="ea-activity-pills">${['Сидячая работа','Умеренная активность','Много двигаюсь / физический труд'].map(v=>`<div class="radio-pill ${a.activity===v?'sel':''}" data-v="${v}" onclick="pillSelect(this)">${v}</div>`).join('')}</div>
+    </div>
+    <div class="modal-actions"><button class="btn btn-ghost" onclick="closeModal()">Отмена</button><button class="btn btn-gold" onclick="saveAnketaEdit()">Сохранить</button></div>
+  `);
+}
+function saveAnketaEdit(){
+  const c = currentClient(); const a = c.anketa;
+  const newName = document.getElementById('ea-name').value.trim();
+  if(newName) c.name = newName;
+  a.age = parseInt(document.getElementById('ea-age').value)||a.age;
+  a.height = parseInt(document.getElementById('ea-height').value)||a.height;
+  a.gender = getSelectedPill('ea-gender-pills') || a.gender;
+  a.startWeight = parseFloat(document.getElementById('ea-startweight').value)||a.startWeight;
+  a.goalWeight = parseFloat(document.getElementById('ea-goalweight').value)||a.goalWeight;
+  a.mainGoal = getSelectedPill('ea-goal-pills') || a.mainGoal;
+  a.experience = getSelectedPill('ea-exp-pills') || a.experience;
+  a.trainFreq = parseInt(document.getElementById('ea-trainfreq').value)||a.trainFreq;
+  a.mealsPerDay = parseInt(document.getElementById('ea-mealsperday').value)||a.mealsPerDay;
+  a.dislikes = document.getElementById('ea-dislikes').value.trim();
+  a.health = document.getElementById('ea-health').value.trim();
+  a.meds = document.getElementById('ea-meds').value.trim();
+  a.allergies = document.getElementById('ea-allergies').value.trim();
+  a.diet = document.getElementById('ea-diet').value.trim();
+  a.smoking = getSelectedPill('ea-smoke-pills') || a.smoking;
+  a.alcohol = getSelectedPill('ea-alco-pills') || a.alcohol;
+  a.sleep = parseFloat(document.getElementById('ea-sleep').value)||a.sleep;
+  a.stress = parseInt(document.getElementById('ea-stress').value)||a.stress;
+  a.activity = getSelectedPill('ea-activity-pills') || a.activity;
+  saveDB(); closeModal(); renderAnketaView();
+  document.getElementById('sb-name').textContent = c.name;
+  const mtb = document.getElementById('mtb-name'); if(mtb) mtb.textContent = c.name;
+  toast('Анкета обновлена');
+}
+
+
+/* CLIENT: THEME PAGE (avatar, accent, background, uploads) */
+function renderThemePage(){
+  const c = currentClient(); if(!c) return;
+  document.getElementById('theme-avatars').innerHTML = AVATAR_OPTIONS.map(n=>{
+    const url = 'https://i.pravatar.cc/160?img='+n;
+    const sel = c.avatar===url;
+    return `<img src="https://i.pravatar.cc/70?img=${n}" class="avatar" width="50" height="50" style="cursor:pointer;${sel?'border-color:var(--gold)':''}" onclick="setClientAvatarPreset(${n})">`;
+  }).join('');
+  document.getElementById('theme-swatches').innerHTML = THEMES.map(t=>`<div class="swatch ${c.theme.accent===t.id?'sel':''}" style="background:${t.accent}" title="${t.name}" onclick="setClientTheme('accent','${t.id}')"></div>`).join('');
+  const photoEntries = [['','Без фона',null], ['gym','Зал',BG_PHOTOS.gym], ['yoga','Йога',BG_PHOTOS.yoga], ['run','Бег',BG_PHOTOS.run], ['studio','Студия',BG_PHOTOS.studio], ['morning','Рассвет',BG_PHOTOS.morning]];
+  let photosHtml = photoEntries.map(([key,label,url])=>`
+    <div class="photo-thumb ${(!c.theme.customPhoto && (c.theme.photo||'')===key) ?'sel':''}" onclick="setClientTheme('photo','${key}')" style="${url?'':'background:var(--bg3);display:flex;align-items:center;justify-content:center;'}">
+      ${url? `<img src="${url}">` : '<span style="font-size:11px;color:var(--text-muted)">Без фона</span>'}
+      <div class="pt-label">${label}</div>
+    </div>`).join('');
+  if(c.theme.customPhoto){
+    photosHtml += `<div class="photo-thumb sel"><img src="${c.theme.customPhoto}"><div class="pt-label">Моё фото</div></div>`;
+  }
+  document.getElementById('theme-photos').innerHTML = photosHtml;
+}
+function setClientAvatarPreset(n){
+  const c = currentClient();
+  c.avatar = 'https://i.pravatar.cc/160?img='+n;
+  saveDB(); document.getElementById('sb-avatar').src=c.avatar; renderThemePage(); toast('Аватар обновлён');
+}
+function setClientTheme(field, value){
+  const c = currentClient();
+  c.theme[field] = value || null;
+  if(field==='photo') c.theme.customPhoto = null;
+  saveDB(); applyTheme(c.theme); renderThemePage(); toast('Оформление обновлено');
+}
+function handleAvatarUpload(input){
+  const file = input.files[0]; if(!file) return;
+  if(file.size > 1.5*1024*1024){ toast('Файл слишком большой (макс. 1.5 МБ)'); input.value=''; return; }
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    const c = currentClient();
+    c.avatar = reader.result;
+    saveDB(); document.getElementById('sb-avatar').src=c.avatar; renderThemePage(); toast('Фото загружено');
+  };
+  reader.readAsDataURL(file);
+}
+function handleBgPhotoUpload(input){
+  const file = input.files[0]; if(!file) return;
+  if(file.size > 2*1024*1024){ toast('Файл слишком большой (макс. 2 МБ)'); input.value=''; return; }
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    const c = currentClient();
+    c.theme.customPhoto = reader.result;
+    c.theme.photo = null;
+    saveDB(); applyTheme(c.theme); renderThemePage(); toast('Фон обновлён');
+  };
+  reader.readAsDataURL(file);
+}
+
+/* CLIENT: PAYMENTS (read-only) */
+function renderPaymentsClient(){
+  const c = currentClient(); if(!c) return;
+  const st = paymentStatus(c);
+  document.getElementById('pc-cards').innerHTML = `
+    <div class="card"><div class="card-title">Тариф</div><div class="card-value" style="font-size:20px">${PACKAGES[c.package.type].label}</div></div>
+    <div class="card"><div class="card-title">Оплачено</div><div class="card-value">${st.paid}<span class="unit">₽</span></div></div>
+    <div class="card"><div class="card-title">К оплате</div><div class="card-value ${st.due>0?'due-pos':'due-zero'}">${st.due}<span class="unit">₽</span></div></div>
+    ${st.left!=null?`<div class="card"><div class="card-title">Занятий осталось</div><div class="card-value">${st.left}<span class="unit">из ${c.package.sessionsTotal}</span></div></div>`:'<div class="card"><div class="card-title">Занятий</div><div class="card-value" style="font-size:18px">Без лимита</div></div>'}
+  `;
+  const sorted=[...c.payments].sort((a,b)=>b.date.localeCompare(a.date));
+  document.getElementById('pc-payments-list').innerHTML = sorted.length? sorted.map(p=>`
+    <div class="list-row"><div><div class="lr-main">${p.amount} ₽</div><div class="lr-sub">${fmtDate(p.date)} · ${p.method==='cash'?'Наличные':'Безналичный расчёт'} ${p.comment?('· '+escapeHtml(p.comment)):''}</div></div></div>
+  `).join('') : '<div class="empty-state">Платежей пока нет.</div>';
+}
+
+/* TRAINER: CLIENTS LIST */
+function activityDot(c){
+  const dates = [...c.weightLog.map(l=>l.date), ...c.mealLog.map(l=>l.date), ...c.workoutLog.map(l=>l.date)];
+  if(!dates.length) return {color:'var(--text-muted)', label:'Нет активности'};
+  const latest = dates.sort().reverse()[0];
+  const d = daysSince(latest);
+  if(d<=2) return {color:'var(--green)', label:'Активен'};
+  if(d<=6) return {color:'var(--amber)', label:'Давно не заходил'};
+  return {color:'var(--red)', label:'Неактивен'};
+}
+function unreadCount(c, role){
+  const last = c.lastSeen && c.lastSeen[role];
+  return c.messages.filter(m=>m.from!==role && (!last || m.date>last)).length;
+}
+function renderClients(){
+  if(!DB.clients.length){ document.getElementById('clients-grid').innerHTML='<div class="empty-state">Пока нет клиентов. Создайте код-приглашение.</div>'; return; }
+  document.getElementById('clients-grid').innerHTML = DB.clients.map(c=>{
+    const w = lastWeight(c);
+    const delta = c.anketa.goalWeight!=null ? Math.round((w-c.anketa.goalWeight)*10)/10 : null;
+    const act = activityDot(c);
+    const unread = unreadCount(c,'trainer');
+    return `
+    <div class="client-card" onclick="showPage('client-detail','${c.id}')">
+      <div class="ch-top">
+        <img class="avatar" src="${c.avatar}" width="46" height="46">
+        <div><div class="ch-name">${c.name}</div><div class="ch-meta">${c.anketa.mainGoal||'Цель не указана'}</div></div>
+        <div style="margin-left:auto;display:flex;align-items:center;gap:6px;">
+          ${unread? `<span class="unread-badge">${unread}</span>`:''}
+          <span class="dot" style="background:${act.color}"></span>
+        </div>
+      </div>
+      <div class="divider-gold" style="margin:4px 0;"></div>
+      <div style="display:flex;justify-content:space-between;font-size:12.5px;color:var(--text-dim);">
+        <span>Вес: ${w} кг</span><span>${delta!=null ? (delta<=0?'Цель достигнута':'до цели '+delta+' кг') : ''}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* TRAINER: CLIENT DETAIL */
+function renderClientDetail(id){
+  const c = DB.clients.find(x=>x.id===id);
+  if(!c) return;
+  window._cdClientId = id;
+  window._planDay = window._planDay || todayWeekdayKey();
+  window._npDay = window._npDay || todayWeekdayKey();
+  document.getElementById('cd-name').innerHTML = c.name;
+  document.getElementById('cd-sub').textContent = 'В клубе с ' + fmtDate(c.joined) + ' · Логин: ' + c.login;
+
+  const w = lastWeight(c);
+  const delta = c.anketa.goalWeight!=null ? Math.round((w-c.anketa.goalWeight)*10)/10 : null;
+  const todayMeals = c.mealLog.filter(m=>m.date===todayStr());
+  const calToday = todayMeals.reduce((s,m)=>s+m.calories,0);
+  const weekWorkouts = c.workoutLog.filter(wo=>daysSince(wo.date)<7).length;
+
+  document.getElementById('cd-cards').innerHTML = `
+    <div class="card"><div class="card-title">Текущий вес</div><div class="card-value">${w}<span class="unit">кг</span></div></div>
+    <div class="card"><div class="card-title">До цели</div><div class="card-value">${delta!=null?Math.abs(delta):'—'}<span class="unit">кг</span></div></div>
+    <div class="card"><div class="card-title">Калории сегодня</div><div class="card-value">${calToday}<span class="unit">/ ${c.nutritionGoal.calories}</span></div></div>
+    <div class="card"><div class="card-title">Тренировок за неделю</div><div class="card-value">${weekWorkouts}</div></div>
+  `;
+  const ctx = document.getElementById('cd-weight-chart').getContext('2d');
+  if(cdChart) cdChart.destroy();
+  cdChart = weightChart(ctx, c);
+
+  document.getElementById('cd-advice').value = c.coachAdvice || '';
+  document.getElementById('cd-anketa-grid').innerHTML = renderAnketaGrid(c.anketa);
+
+  renderTrainerPlanEditor(c);
+  renderTrainerNutritionPlanEditor(c);
+
+  const st = paymentStatus(c);
+  document.getElementById('cd-package-info').innerHTML = `
+    <div style="font-size:14px;font-weight:600;margin-bottom:4px;">${PACKAGES[c.package.type].label}</div>
+    <div class="hint">Цена: ${c.package.totalPrice} ₽ · Начало: ${fmtDate(c.package.startDate)}</div>
+    <div style="margin-top:10px;display:flex;gap:18px;flex-wrap:wrap;">
+      <div><div class="card-title" style="margin-bottom:2px;">Оплачено</div><div style="font-weight:700;">${st.paid} ₽</div></div>
+      <div><div class="card-title" style="margin-bottom:2px;">К оплате</div><div style="font-weight:700;" class="${st.due>0?'due-pos':'due-zero'}">${st.due} ₽</div></div>
+      ${st.left!=null?`<div><div class="card-title" style="margin-bottom:2px;">Занятий осталось</div><div style="font-weight:700;">${st.left}/${c.package.sessionsTotal}</div></div>`:''}
+    </div>`;
+  const sortedP=[...c.payments].sort((a,b)=>b.date.localeCompare(a.date));
+  document.getElementById('cd-payments-list').innerHTML = sortedP.length ? sortedP.map(p=>`<div class="list-row"><div><div class="lr-main">${p.amount} ₽</div><div class="lr-sub">${fmtDate(p.date)} · ${p.method==='cash'?'Наличные':'Безнал'}</div></div></div>`).join('') : '<div class="empty-state">Нет платежей.</div>';
+
+  const meals = [...c.mealLog].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6);
+  document.getElementById('cd-meals-list').innerHTML = meals.length ? meals.map(m=>`<div class="list-row"><div><div class="lr-main">${escapeHtml(m.name)}</div><div class="lr-sub">${fmtDate(m.date)}</div></div><span class="badge badge-gold">${m.calories} ккал</span></div>`).join('') : '<div class="empty-state">Нет записей.</div>';
+  const wos = [...c.workoutLog].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6);
+  document.getElementById('cd-workouts-list').innerHTML = wos.length ? wos.map(w=>`<div class="list-row"><div><div class="lr-main">${escapeHtml(w.name)}</div><div class="lr-sub">${fmtDate(w.date)}</div></div><span class="badge badge-gold">${w.duration||0} мин</span></div>`).join('') : '<div class="empty-state">Нет записей.</div>';
+
+  document.getElementById('cd-notes').value = c.trainerNotes||'';
+}
+function saveTrainerNotes(){
+  const c = DB.clients.find(x=>x.id===window._cdClientId); if(!c) return;
+  c.trainerNotes = document.getElementById('cd-notes').value;
+  saveDB(); toast('Заметка сохранена');
+}
+function saveCoachAdvice(){
+  const c = DB.clients.find(x=>x.id===window._cdClientId); if(!c) return;
+  c.coachAdvice = document.getElementById('cd-advice').value;
+  saveDB(); toast('Рекомендации сохранены — клиент их увидит');
+}
+function openTrainerThreadFromDetail(){ const id = window._cdClientId; showPage('messages-trainer'); openTrainerThread(id); }
+
+/* TRAINER: WORKOUT PLAN EDITOR */
+function renderTrainerPlanEditor(c){
+  const day = window._planDay || todayWeekdayKey();
+  const dayObj = c.workoutPlan[day];
+  const tabsHtml = WEEKDAYS.map(([k,l])=>`<div class="radio-pill ${day===k?'sel':''}" onclick="setPlanDay('${k}')">${l}</div>`).join('');
+  const exHtml = dayObj.rest ? '<div class="empty-state">День отдыха</div>' : (dayObj.exercises.length? dayObj.exercises.map((ex,i)=>`
+    <div class="list-row"><div><div class="lr-main">${escapeHtml(ex.name)}</div><div class="lr-sub">${ex.sets}×${ex.reps}${ex.weight?(' · '+ex.weight+' кг'):''}${ex.rest?(' · отдых '+ex.rest+'с'):''}</div></div>
+    <button class="btn-icon" onclick="removePlanExercise('${day}',${i})">✕</button></div>`).join('') : '<div class="empty-state">Упражнений пока нет.</div>');
+  document.getElementById('plan-editor').innerHTML = `
+    <div class="radio-pills" style="margin-bottom:14px;">${tabsHtml}</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+      <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text-dim);"><input type="checkbox" ${dayObj.rest?'checked':''} onchange="toggleRestDay('${day}', this.checked)"> День отдыха</label>
+      ${!dayObj.rest? `<button class="btn-sm btn-ghost" onclick="openAddExerciseModal('${day}')">+ Упражнение</button>` : ''}
+    </div>
+    <div id="plan-exercises-list">${exHtml}</div>
+  `;
+}
+function setPlanDay(day){ window._planDay = day; renderTrainerPlanEditor(DB.clients.find(x=>x.id===window._cdClientId)); }
+function toggleRestDay(day, val){
+  const c = DB.clients.find(x=>x.id===window._cdClientId);
+  c.workoutPlan[day].rest = val;
+  if(val) c.workoutPlan[day].exercises=[];
+  saveDB(); renderTrainerPlanEditor(c);
+}
+function openAddExerciseModal(day){
+  openModal(`
+    <div class="modal-title">Добавить упражнение</div>
+    <datalist id="exercise-datalist">${EXERCISE_LIBRARY.map(e=>`<option value="${e}">`).join('')}</datalist>
+    <div class="form-group"><label>Упражнение</label><input type="text" id="pe-name" list="exercise-datalist" placeholder="Например, Жим штанги лёжа"></div>
+    <div class="form-row form-row-3">
+      <div class="form-group"><label>Подходы</label>${stepperHtml('pe-sets',3,1,1)}</div>
+      <div class="form-group"><label>Повторения</label>${stepperHtml('pe-reps',12,1,1)}</div>
+      <div class="form-group"><label>Вес, кг</label>${stepperHtml('pe-weight',0,0,2.5)}</div>
+    </div>
+    <div class="form-group"><label>Отдых между подходами, сек</label>${stepperHtml('pe-rest',60,0,15)}</div>
+    <div class="modal-actions"><button class="btn btn-ghost" onclick="closeModal()">Отмена</button><button class="btn btn-gold" onclick="saveExerciseToPlan('${day}')">Добавить</button></div>
+  `);
+}
+function saveExerciseToPlan(day){
+  const c = DB.clients.find(x=>x.id===window._cdClientId);
+  const name = document.getElementById('pe-name').value.trim();
+  if(!name){ toast('Укажите упражнение'); return; }
+  c.workoutPlan[day].exercises.push({
+    name, sets: parseInt(document.getElementById('pe-sets').value)||1,
+    reps: parseInt(document.getElementById('pe-reps').value)||1,
+    weight: parseFloat(document.getElementById('pe-weight').value)||0,
+    rest: parseInt(document.getElementById('pe-rest').value)||0
+  });
+  saveDB(); closeModal(); renderTrainerPlanEditor(c); toast('Упражнение добавлено');
+}
+function removePlanExercise(day, idx){
+  const c = DB.clients.find(x=>x.id===window._cdClientId);
+  c.workoutPlan[day].exercises.splice(idx,1); saveDB(); renderTrainerPlanEditor(c);
+}
+
+/* TRAINER: NUTRITION PLAN EDITOR */
+function renderTrainerNutritionPlanEditor(c){
+  const day = window._npDay || todayWeekdayKey();
+  const items = c.nutritionPlan[day]||[];
+  const tabsHtml = WEEKDAYS.map(([k,l])=>`<div class="radio-pill ${day===k?'sel':''}" onclick="setNpDay('${k}')">${l}</div>`).join('');
+  const itemsHtml = items.length ? items.map((m,i)=>`
+    <div class="list-row"><div><div class="lr-main">${escapeHtml(m.label)} ${m.cheat?'<span class="badge badge-amber">Читмил 🍩</span>':''}</div><div class="lr-sub">${escapeHtml(m.desc)}${m.calories?(' · '+m.calories+' ккал'):''}</div></div>
+    <button class="btn-icon" onclick="removePlanMeal('${day}',${i})">✕</button></div>`).join('') : '<div class="empty-state">Приёмов пищи пока нет.</div>';
+  document.getElementById('nutrition-plan-editor').innerHTML = `
+    <div class="radio-pills" style="margin-bottom:14px;">${tabsHtml}</div>
+    <div style="display:flex;justify-content:flex-end;margin-bottom:10px;"><button class="btn-sm btn-ghost" onclick="openAddPlanMealModal('${day}')">+ Приём пищи</button></div>
+    <div>${itemsHtml}</div>
+  `;
+}
+function setNpDay(day){ window._npDay = day; renderTrainerNutritionPlanEditor(DB.clients.find(x=>x.id===window._cdClientId)); }
+function openAddPlanMealModal(day){
+  openModal(`
+    <div class="modal-title">Добавить приём пищи в план</div>
+    <div class="form-group"><label>Приём пищи</label>
+      <div class="radio-pills" id="npm-label-pills">${MEAL_LABELS.map((l,i)=>`<div class="radio-pill ${i===0?'sel':''}" data-v="${l}" onclick="pillSelect(this)">${l}</div>`).join('')}</div>
+    </div>
+    <div class="form-group"><label>Описание / блюдо</label><textarea id="npm-desc" placeholder="Например: гречка с овощами и куриной грудкой"></textarea></div>
+    <div class="form-group"><label>Калории, ккал (опционально)</label><input type="number" id="npm-cal"></div>
+    <div class="form-group"><label style="display:flex;align-items:center;gap:8px;"><input type="checkbox" id="npm-cheat"> Это читмил (разрешённое отступление от плана)</label></div>
+    <div class="modal-actions"><button class="btn btn-ghost" onclick="closeModal()">Отмена</button><button class="btn btn-gold" onclick="savePlanMeal('${day}')">Добавить</button></div>
+  `);
+}
+function savePlanMeal(day){
+  const c = DB.clients.find(x=>x.id===window._cdClientId);
+  const desc = document.getElementById('npm-desc').value.trim();
+  if(!desc){ toast('Добавьте описание блюда'); return; }
+  c.nutritionPlan[day].push({
+    label: getSelectedPill('npm-label-pills')||'Приём пищи',
+    desc, calories: parseInt(document.getElementById('npm-cal').value)||0,
+    cheat: document.getElementById('npm-cheat').checked
+  });
+  saveDB(); closeModal(); renderTrainerNutritionPlanEditor(c); toast('Добавлено в план');
+}
+function removePlanMeal(day, idx){
+  const c = DB.clients.find(x=>x.id===window._cdClientId);
+  c.nutritionPlan[day].splice(idx,1); saveDB(); renderTrainerNutritionPlanEditor(c);
+}
+
+/* TRAINER: PACKAGE / PAYMENTS */
+function openPackageModal(){
+  const c = DB.clients.find(x=>x.id===window._cdClientId);
+  const curSessions = c.package.sessionsTotal!=null ? c.package.sessionsTotal : (PACKAGES[c.package.type].sessions||'');
+  openModal(`
+    <div class="modal-title">Изменить тариф</div>
+    <div class="form-group"><label>Вариант тренировок</label>
+      <select id="pm-type" onchange="onPackageTypeChange()">${Object.entries(PACKAGES).map(([k,v])=>`<option value="${k}" ${c.package.type===k?'selected':''}>${v.label}</option>`).join('')}</select>
+    </div>
+    <div class="form-row form-row-2">
+      <div class="form-group"><label>Стоимость, ₽</label><input type="number" id="pm-price" value="${c.package.totalPrice}"></div>
+      <div class="form-group"><label>Дата начала</label><input type="date" id="pm-start" value="${c.package.startDate}"></div>
+    </div>
+    <div class="form-group"><label>Занятий в блоке (оставьте пустым, если без лимита)</label><input type="number" id="pm-sessions" value="${curSessions}"></div>
+    <div class="hint">При выборе блока 8/12/20 количество проставится автоматически — но вы можете изменить его вручную, например если договорились на другое число занятий.</div>
+    <div class="modal-actions"><button class="btn btn-ghost" onclick="closeModal()">Отмена</button><button class="btn btn-gold" onclick="savePackage()">Сохранить</button></div>
+  `);
+}
+function onPackageTypeChange(){
+  const type=document.getElementById('pm-type').value;
+  document.getElementById('pm-sessions').value = PACKAGES[type].sessions!=null ? PACKAGES[type].sessions : '';
+}
+function savePackage(){
+  const c = DB.clients.find(x=>x.id===window._cdClientId);
+  const type=document.getElementById('pm-type').value;
+  const sessionsVal = document.getElementById('pm-sessions').value;
+  c.package = {
+    type,
+    totalPrice: parseInt(document.getElementById('pm-price').value)||0,
+    startDate: document.getElementById('pm-start').value||todayStr(),
+    sessionsTotal: sessionsVal!=='' ? parseInt(sessionsVal) : null
+  };
+  saveDB(); closeModal(); renderClientDetail(c.id); toast('Тариф обновлён');
+}
+function openPaymentModal(){
+  openModal(`
+    <div class="modal-title">Добавить платёж</div>
+    <div class="form-row form-row-2">
+      <div class="form-group"><label>Дата</label><input type="date" id="pp-date" value="${todayStr()}"></div>
+      <div class="form-group"><label>Сумма, ₽</label><input type="number" id="pp-amount"></div>
+    </div>
+    <div class="form-group"><label>Способ оплаты</label><div class="radio-pills" id="pp-method-pills">
+      <div class="radio-pill sel" data-v="cash" onclick="pillSelect(this)">Наличные</div>
+      <div class="radio-pill" data-v="cashless" onclick="pillSelect(this)">Безналичный расчёт</div>
+    </div></div>
+    <div class="form-group"><label>Комментарий</label><input type="text" id="pp-comment"></div>
+    <div class="modal-actions"><button class="btn btn-ghost" onclick="closeModal()">Отмена</button><button class="btn btn-gold" onclick="savePayment()">Сохранить</button></div>
+  `);
+}
+function savePayment(){
+  const c = DB.clients.find(x=>x.id===window._cdClientId);
+  const amount = parseInt(document.getElementById('pp-amount').value);
+  if(!amount){ toast('Укажите сумму'); return; }
+  c.payments.push({id:uid('pay'), date:document.getElementById('pp-date').value||todayStr(), amount, method:getSelectedPill('pp-method-pills')||'cash', comment:document.getElementById('pp-comment').value.trim()});
+  saveDB(); closeModal(); renderClientDetail(c.id); toast('Платёж добавлен');
+}
+function renderPaymentsTrainer(){
+  document.getElementById('payments-table-body').innerHTML = DB.clients.map(c=>{
+    const st = paymentStatus(c);
+    return `<tr>
+      <td data-label="Клиент">${c.name}</td>
+      <td data-label="Тариф">${PACKAGES[c.package.type].label}</td>
+      <td data-label="Цена">${c.package.totalPrice} ₽</td>
+      <td data-label="Оплачено">${st.paid} ₽</td>
+      <td data-label="К оплате" class="${st.due>0?'due-pos':'due-zero'}">${st.due} ₽</td>
+      <td data-label="Занятий">${st.left!=null? st.left+'/'+c.package.sessionsTotal : '—'}</td>
+      <td><button class="btn-sm btn-ghost" onclick="showPage('client-detail','${c.id}')">Открыть</button></td>
+    </tr>`;
+  }).join('');
+}
+
+/* TRAINER: CALENDAR */
+let trainerCalDate = new Date();
+function renderTrainerCalendar(){
+  const y=trainerCalDate.getFullYear(), m=trainerCalDate.getMonth();
+  const byDate={}; DB.sessions.forEach(s=>{(byDate[s.date]=byDate[s.date]||[]).push(s);});
+  renderMonthCalendar('trainer-cal', y, m, byDate, {prevFn:'trainerCalPrev()', nextFn:'trainerCalNext()', onDayClick:'trainerCalDayClick'});
+  const upcoming = DB.sessions.filter(s=>s.date>=todayStr() && s.status==='planned').sort((a,b)=>a.date.localeCompare(b.date)).slice(0,12);
+  document.getElementById('trainer-cal-upcoming').innerHTML = upcoming.length ? upcoming.map(s=>{
+    const cl = DB.clients.find(c=>c.id===s.clientId);
+    return `<div class="list-row"><div><div class="lr-main">${cl?cl.name:'—'} · ${fmtDate(s.date)} ${s.time||''}</div><div class="lr-sub">${SESSION_TYPES[s.type]}</div></div>
+    <div style="display:flex;gap:6px;"><button class="btn-sm btn-ghost" onclick="markSessionDone('${s.id}')">Проведено</button><button class="btn-sm btn-danger" onclick="cancelSessionTrainer('${s.id}')">Отменить</button></div></div>`;
+  }).join('') : '<div class="empty-state">Нет предстоящих записей.</div>';
+}
+function trainerCalPrev(){ trainerCalDate.setMonth(trainerCalDate.getMonth()-1); renderTrainerCalendar(); }
+function trainerCalNext(){ trainerCalDate.setMonth(trainerCalDate.getMonth()+1); renderTrainerCalendar(); }
+function trainerCalDayClick(dateStr){ openDaySessionsModal(dateStr); }
+function openDaySessionsModal(dateStr){
+  const sess = DB.sessions.filter(s=>s.date===dateStr);
+  const rows = sess.map(s=>{
+    const cl = DB.clients.find(c=>c.id===s.clientId);
+    return `<div class="list-row"><div><div class="lr-main">${cl?cl.name:'—'} · ${s.time||''}</div><div class="lr-sub">${SESSION_TYPES[s.type]} · ${SESSION_STATUS_LABELS[s.status]}</div></div>
+    <div style="display:flex;gap:6px;">${s.status==='planned'?`<button class="btn-sm btn-ghost" onclick="markSessionDone('${s.id}');openDaySessionsModal('${dateStr}')">✓</button><button class="btn-sm btn-danger" onclick="cancelSessionTrainer('${s.id}');openDaySessionsModal('${dateStr}')">✕</button>`:''}</div></div>`;
+  }).join('') || '<div class="empty-state">Нет записей в этот день.</div>';
+  openModal(`<div class="modal-title">${fmtDate(dateStr)}</div>${rows}
+    <div class="modal-actions"><button class="btn btn-gold" onclick="closeModal();openAddSessionModal('${dateStr}')">+ Добавить запись</button><button class="btn btn-ghost" onclick="closeModal()">Закрыть</button></div>`);
+}
+function markSessionDone(id){ const s=DB.sessions.find(x=>x.id===id); if(s){s.status='done'; saveDB(); renderTrainerCalendar();} }
+function cancelSessionTrainer(id){ const s=DB.sessions.find(x=>x.id===id); if(s){s.status='cancelled'; saveDB(); renderTrainerCalendar();} }
+function openAddSessionModal(prefDate){
+  if(!DB.clients.length){ toast('Сначала добавьте хотя бы одного клиента'); return; }
+  openModal(`
+    <div class="modal-title">Добавить запись</div>
+    <div class="form-group"><label>Клиент</label><select id="as-client">${DB.clients.map(c=>`<option value="${c.id}">${c.name}</option>`).join('')}</select></div>
+    <div class="form-row form-row-2">
+      <div class="form-group"><label>Дата</label><input type="date" id="as-date" value="${prefDate||todayStr()}"></div>
+      <div class="form-group"><label>Время</label><input type="time" id="as-time" value="10:00"></div>
+    </div>
+    <div class="form-group"><label>Тип</label><div class="radio-pills" id="as-type-pills">${Object.entries(SESSION_TYPES).map(([k,l],i)=>`<div class="radio-pill ${i===0?'sel':''}" data-v="${k}" onclick="pillSelect(this)">${l}</div>`).join('')}</div></div>
+    <div class="modal-actions"><button class="btn btn-ghost" onclick="closeModal()">Отмена</button><button class="btn btn-gold" onclick="saveAddSession()">Сохранить</button></div>
+  `);
+}
+function saveAddSession(){
+  const clientId=document.getElementById('as-client').value;
+  const date=document.getElementById('as-date').value;
+  const time=document.getElementById('as-time').value;
+  const type=getSelectedPill('as-type-pills')||'individual';
+  DB.sessions.push({id:uid('ses'), clientId, date, time, type, status:'planned', note:''});
+  saveDB(); closeModal(); renderTrainerCalendar(); toast('Запись добавлена');
+}
+
+/* MESSAGING */
+function handleChatFiles(files){
+  const role = chatFileRole;
+  for(const f of files){
+    if(f.size > 2*1024*1024){ toast('Файл '+f.name+' больше 2 МБ — пропущен'); continue; }
+    const reader = new FileReader();
+    reader.onload = ()=>{ chatPendingFiles[role].push({name:f.name, type:f.type, size:f.size, dataUrl:reader.result}); renderChatAttachPreview(role); };
+    reader.readAsDataURL(f);
+  }
+  document.getElementById('chat-file-input').value='';
+}
+function renderChatAttachPreview(role){
+  const cont = document.getElementById((role==='client'?'cm':'tm')+'-attach-preview');
+  if(!cont) return;
+  const list = chatPendingFiles[role];
+  cont.innerHTML = list.map((a,i)=>`<div class="cap-chip">📎 ${escapeHtml(a.name)} <span onclick="removeChatPending('${role}',${i})" style="cursor:pointer;">✕</span></div>`).join('');
+}
+function removeChatPending(role,i){ chatPendingFiles[role].splice(i,1); renderChatAttachPreview(role); }
+function renderChatThread(clientId, role, prefix){
+  const c = DB.clients.find(x=>x.id===clientId);
+  if(!c) return;
+  c.lastSeen = c.lastSeen || {};
+  c.lastSeen[role] = new Date().toISOString();
+  saveDB();
+  const wrap = document.getElementById(prefix+'-thread');
+  wrap.innerHTML = c.messages.map(m=>`
+    <div class="bubble ${m.from===role?'me':'them'}">
+      ${m.text? `<div>${escapeHtml(m.text)}</div>`:''}
+      ${m.attachments && m.attachments.length? `<div class="bb-att">${m.attachments.map(a=> a.type && a.type.startsWith('image/') ? `<img src="${a.dataUrl}">` : `<a class="bb-file" href="${a.dataUrl}" download="${a.name}">📎 ${escapeHtml(a.name)}</a>`).join('')}</div>`:''}
+      <div class="bb-time">${new Date(m.date).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</div>
+    </div>`).join('') || '<div class="empty-state">Сообщений пока нет. Напишите первое!</div>';
+  wrap.scrollTop = wrap.scrollHeight;
+}
+function sendClientMessage(){
+  const c = currentClient();
+  const ta = document.getElementById('cm-input');
+  const text = ta.value.trim();
+  if(!text && !chatPendingFiles.client.length) return;
+  c.messages.push({id:uid('msg'), from:'client', text, attachments:[...chatPendingFiles.client], date:new Date().toISOString()});
+  chatPendingFiles.client=[]; ta.value=''; renderChatAttachPreview('client'); saveDB(); renderChatThread(c.id,'client','cm');
+}
+function renderTrainerInbox(){
+  const sorted = [...DB.clients].sort((a,b)=>{
+    const la = a.messages.length? a.messages[a.messages.length-1].date:'';
+    const lb = b.messages.length? b.messages[b.messages.length-1].date:'';
+    return lb.localeCompare(la);
+  });
+  document.getElementById('tm-inbox').innerHTML = sorted.length ? sorted.map(c=>{
+    const lastMsg = c.messages[c.messages.length-1];
+    const unread = unreadCount(c,'trainer');
+    return `<div class="inbox-row" onclick="openTrainerThread('${c.id}')">
+      <img class="avatar" src="${c.avatar}" width="40" height="40">
+      <div><div class="ir-name">${c.name}</div><div class="ir-preview">${lastMsg? escapeHtml(lastMsg.text || '📎 Файл') : 'Нет сообщений'}</div></div>
+      ${unread? `<span class="unread-badge">${unread}</span>`:''}
+    </div>`;
+  }).join('') : '<div class="empty-state">Пока нет клиентов.</div>';
+}
+function openTrainerThread(clientId){
+  window._tmActiveClient = clientId;
+  document.getElementById('tm-inbox-view').classList.add('hidden');
+  document.getElementById('tm-thread-view').classList.remove('hidden');
+  const c = DB.clients.find(x=>x.id===clientId);
+  document.getElementById('tm-thread-name').textContent = c.name;
+  chatPendingFiles.trainer=[]; renderChatAttachPreview('trainer');
+  renderChatThread(clientId,'trainer','tm');
+}
+function closeTrainerThread(){
+  document.getElementById('tm-thread-view').classList.add('hidden');
+  document.getElementById('tm-inbox-view').classList.remove('hidden');
+  renderTrainerInbox();
+}
+function sendTrainerMessage(){
+  const id = window._tmActiveClient;
+  const c = DB.clients.find(x=>x.id===id); if(!c) return;
+  const ta = document.getElementById('tm-input');
+  const text = ta.value.trim();
+  if(!text && !chatPendingFiles.trainer.length) return;
+  c.messages.push({id:uid('msg'), from:'trainer', text, attachments:[...chatPendingFiles.trainer], date:new Date().toISOString()});
+  chatPendingFiles.trainer=[]; ta.value=''; renderChatAttachPreview('trainer'); saveDB(); renderChatThread(c.id,'trainer','tm');
+}
+
+/* TRAINER: INVITES */
+function generateInvite(){ DB.inviteCodes.push({code: genCode(), createdAt: todayStr(), used:false}); saveDB(); renderInvites(); toast('Код создан'); }
+function renderInvites(){
+  const list = [...DB.inviteCodes].sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
+  document.getElementById('invites-list').innerHTML = list.length ? list.map(i=>{
+    const usedClient = i.usedBy ? DB.clients.find(c=>c.id===i.usedBy) : null;
+    return `<div class="list-row"><div><div class="lr-main" style="font-family:'Barlow Condensed';font-size:17px;letter-spacing:2px;">${i.code}</div>
+      <div class="lr-sub">Создан ${fmtDate(i.createdAt)}${usedClient ? ' · Использован: '+usedClient.name : ''}</div></div>
+      <span class="badge ${i.used?'badge-green':'badge-gold'}">${i.used?'Использован':'Активен'}</span></div>`;
+  }).join('') : '<div class="empty-state">Нет кодов. Создайте первый.</div>';
+}
+
+/* TRAINER: PROFILE */
+function renderTrainerProfile(){
+  document.getElementById('tp-name').value = DB.trainer.name;
+  document.getElementById('tp-bio').value = DB.trainer.bio||'';
+  document.getElementById('tp-login').textContent = DB.trainer.login;
+  document.getElementById('tp-avatar-preview').src = DB.trainer.avatar || 'https://i.pravatar.cc/160?img=68';
+}
+function saveTrainerProfile(){
+  DB.trainer.name = document.getElementById('tp-name').value.trim() || DB.trainer.name;
+  DB.trainer.bio = document.getElementById('tp-bio').value.trim();
+  saveDB();
+  document.getElementById('sb-name').textContent = DB.trainer.name;
+  const mtb = document.getElementById('mtb-name'); if(mtb) mtb.textContent = DB.trainer.name;
+  toast('Профиль обновлён');
+}
+
+/* TRAINER: THEME PAGE (avatar, accent, background) */
+function renderTrainerThemePage(){
+  const t = DB.trainer;
+  document.getElementById('theme-trainer-avatars').innerHTML = AVATAR_OPTIONS.map(n=>{
+    const url = 'https://i.pravatar.cc/160?img='+n;
+    const sel = t.avatar===url;
+    return `<img src="https://i.pravatar.cc/70?img=${n}" class="avatar" width="50" height="50" style="cursor:pointer;${sel?'border-color:var(--gold)':''}" onclick="setTrainerAvatarPreset(${n})">`;
+  }).join('');
+  document.getElementById('theme-trainer-swatches').innerHTML = THEMES.map(th=>`<div class="swatch ${t.theme.accent===th.id?'sel':''}" style="background:${th.accent}" title="${th.name}" onclick="setTrainerTheme('accent','${th.id}')"></div>`).join('');
+  const photoEntries = [['','Без фона',null], ['gym','Зал',BG_PHOTOS.gym], ['yoga','Йога',BG_PHOTOS.yoga], ['run','Бег',BG_PHOTOS.run], ['studio','Студия',BG_PHOTOS.studio], ['morning','Рассвет',BG_PHOTOS.morning]];
+  let photosHtml = photoEntries.map(([key,label,url])=>`
+    <div class="photo-thumb ${(!t.theme.customPhoto && (t.theme.photo||'')===key) ?'sel':''}" onclick="setTrainerTheme('photo','${key}')" style="${url?'':'background:var(--bg3);display:flex;align-items:center;justify-content:center;'}">
+      ${url? `<img src="${url}">` : '<span style="font-size:11px;color:var(--text-muted)">Без фона</span>'}
+      <div class="pt-label">${label}</div>
+    </div>`).join('');
+  if(t.theme.customPhoto){ photosHtml += `<div class="photo-thumb sel"><img src="${t.theme.customPhoto}"><div class="pt-label">Моё фото</div></div>`; }
+  document.getElementById('theme-trainer-photos').innerHTML = photosHtml;
+}
+function setTrainerAvatarPreset(n){
+  DB.trainer.avatar = 'https://i.pravatar.cc/160?img='+n;
+  saveDB();
+  document.getElementById('sb-avatar').src = DB.trainer.avatar;
+  const mtb = document.getElementById('mtb-avatar'); if(mtb) mtb.src = DB.trainer.avatar;
+  renderTrainerThemePage(); toast('Аватар обновлён');
+}
+function setTrainerTheme(field, value){
+  DB.trainer.theme[field] = value || null;
+  if(field==='photo') DB.trainer.theme.customPhoto = null;
+  saveDB(); applyTheme(DB.trainer.theme); renderTrainerThemePage(); toast('Оформление обновлено');
+}
+function handleTrainerAvatarUpload(input){
+  const file = input.files[0]; if(!file) return;
+  if(file.size > 1.5*1024*1024){ toast('Файл слишком большой (макс. 1.5 МБ)'); input.value=''; return; }
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    DB.trainer.avatar = reader.result;
+    saveDB();
+    document.getElementById('sb-avatar').src = DB.trainer.avatar;
+    const mtb = document.getElementById('mtb-avatar'); if(mtb) mtb.src = DB.trainer.avatar;
+    renderTrainerThemePage(); toast('Фото загружено');
+  };
+  reader.readAsDataURL(file);
+}
+function handleTrainerBgPhotoUpload(input){
+  const file = input.files[0]; if(!file) return;
+  if(file.size > 2*1024*1024){ toast('Файл слишком большой (макс. 2 МБ)'); input.value=''; return; }
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    DB.trainer.theme.customPhoto = reader.result;
+    DB.trainer.theme.photo = null;
+    saveDB(); applyTheme(DB.trainer.theme); renderTrainerThemePage(); toast('Фон обновлён');
+  };
+  reader.readAsDataURL(file);
+}
+
+/* INIT */
+window.addEventListener('load', ()=>{
+  loadDB(); loadSession();
+  if(!DB){ applyTheme({accent:'gold',photo:null}); showScreen('screen-setup'); return; }
+  migrateDB();
+  if(SESSION && SESSION.role==='trainer'){ enterApp(); return; }
+  if(SESSION && SESSION.role==='client' && DB.clients.find(c=>c.id===SESSION.clientId)){ enterApp(); return; }
+  applyTheme({accent:'gold',photo:null});
+  showScreen('screen-login');
+});
+</script>
+</body>
+</html>
